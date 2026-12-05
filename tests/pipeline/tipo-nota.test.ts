@@ -126,3 +126,29 @@ describe('imputación y sentencias sin falsos positivos del revisor', () => {
     assert.equal(esSucesoNuevo('suceso', 'El tribunal dictó sentencia por el crimen de la joven de Lomas'), false)
   })
 })
+
+describe('falsos positivos confirmados por la verificación del 19/11', () => {
+  test('una nota de crimen nuevo con pedido de perpetua sigue siendo suceso', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Mató a su pareja en Tucumán y se enfrenta a prisión perpetua'), true)
+    assert.equal(esSucesoNuevo('suceso', 'Femicidio en Tucumán: el fiscal pidió perpetua para el acusado'), true)
+  })
+
+  test('una confirmación de prisión preventiva no es sentencia firme', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Un nene de 9 años murió tras ser atacado por su padre: el juez dejó firme la prisión'), true)
+    assert.equal(esSucesoNuevo('suceso', 'Un hombre fue asesinado a balazos en Rosario; el juez dejó firme la prisión preventiva'), true)
+  })
+
+  test('"dejó firme la perpetua" sigue siendo sentencia', () => {
+    assert.equal(esSucesoNuevo('suceso', 'La Corte dejó firme la perpetua para un hombre que apuñaló a su expareja'), false)
+  })
+
+  test('un homenaje de vecinos a una víctima reciente sigue siendo suceso', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Femicidio en Mendoza: familiares y amigos realizaron un homenaje a la víctima'), true)
+    assert.equal(esSucesoNuevo('suceso', 'Asesinaron a un joven en Rosario; vecinos hicieron un homenaje'), true)
+  })
+
+  test('"absolvieron" y "absolución" son judiciales', () => {
+    assert.equal(esSucesoNuevo('suceso', 'El tribunal absolvieron al acusado del crimen del joven de Lomas'), false)
+    assert.equal(esSucesoNuevo('suceso', 'Pidió la absolución del acusado por el homicidio'), false)
+  })
+})

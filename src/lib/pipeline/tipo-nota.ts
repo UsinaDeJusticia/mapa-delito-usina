@@ -27,8 +27,6 @@ export function tipoNotaValido(valor: unknown): TipoNota | null {
 }
 
 const JUDICIAL = [
-  /\bdej[oó] firme\b/,
-  /\bperpetua\b/,
   // "condenaron el crimen" (la comunidad condena el hecho) no es una sentencia.
   // Una condena judicial lleva la pena cerca: prisión, perpetua, reclusión.
   /\bcondenad[oa]s?\b.{0,40}\b(prision|perpetua|reclusion|pena)\b/,
@@ -36,8 +34,11 @@ const JUDICIAL = [
   /\bcondenaron\b.{0,40}\b(prision|perpetua|reclusion|pena)\b/,
   /\bpena de (prision|muerte)\b/,
   /\babsuel[tv][oa]s?\b/,
+  /\babsolv(ieron|io)\b/,
+  /\babsolucion\b/,
   /\bdict[oó] sentencia\b/,
   /\bsentencia firme\b/,
+  /\bdej[oó] firme la (perpetua|pena|condena|sentencia|absolucion)\b/,
   /\bsentenci[oó] a\b/,
   /\bjuicio (oral|por jurados?)\b/,
   /\bpedid[oa]s? de condena\b/,
@@ -53,7 +54,6 @@ const ANIVERSARIO = [
   /\ba (\w+|\d+) anos? (del|de la) (crimen|asesinato|homicidio|femicidio|muerte|ataque)\b/,
   /\bun ano (del|de la) (crimen|asesinato|homicidio|femicidio|muerte)\b/,
   /\baniversario\b/,
-  /\bhomenaje\b/,
   /\bmarcha a un ano\b/,
 ]
 
