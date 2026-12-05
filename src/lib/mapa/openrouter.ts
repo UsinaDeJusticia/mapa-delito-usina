@@ -18,6 +18,7 @@ import { prisma } from '@/lib/mapa/queries'
 import { efectoDeClasificacion } from '@/lib/mapa/clasificacion-humana'
 import { obtenerContenidoLLM, formatearUso } from '@/lib/pipeline/llamada-llm'
 import { fechaArgentina } from '@/lib/pipeline/fechas'
+import type { TipoNota } from '@/lib/pipeline/tipo-nota'
 
 // Caché de ejemplos few-shot: se invalida cada 5 minutos
 let fewShotCache: { ejemplos: Array<{ resumen: string; clasificacion: string }>; ts: number } | null = null
@@ -187,6 +188,11 @@ export interface HechoExtraido {
   esFemicidio: boolean
   confianzaExtraccion: number
   requiereRevision?: boolean
+  /**
+   * Qué clase de nota es. Solo "suceso" (o null, si el modelo no lo informó)
+   * puede crear un hecho nuevo; ver src/lib/pipeline/tipo-nota.ts.
+   */
+  tipoNota?: TipoNota | null
 }
 
 // ════════════════════════════════════════════
@@ -234,6 +240,13 @@ LÓGICA DE FLEXIBILIDAD (CRÍTICO PARA CONFIANZA):
 
 SESGO EDITORIAL: Los títulos suelen exagerar — "asesinato" puede ser "homicidio culposo" según el cuerpo del texto. Priorizá la descripción de los hechos sobre el titular.
 
+TIPO DE NOTA — QUÉ CLASE DE NOTA ES (CRÍTICO):
+- "suceso": un crimen que se cometió o se descubrió en la nota (ataque, hallazgo de un cuerpo, detención en el momento del hecho).
+- "seguimiento_judicial": la nota trata de un crimen ya conocido que avanza en la justicia: imputación, juicio, elevación a juicio, condena, absolución, sentencia, perpetua, casación. No es un crimen nuevo aunque tenga víctima y fecha.
+- "aniversario": a un año, a X años del crimen, homenajes, marchas por un crimen anterior.
+- "opinion": editoriales, columnas, análisis.
+Si la nota habla de un crimen anterior (un juicio o un aniversario), va como "seguimiento_judicial" o "aniversario" aunque el crimen sea un homicidio claro. Ante la duda entre "suceso" y otra opción, elegí "suceso" solo si la nota describe el hecho en sí y no su trámite judicial o su recuerdo.
+
 FORMATO DE SALIDA:
 Respondé EXCLUSIVAMENTE con un objeto JSON válido, sin backticks, sin texto introductorio ni de cierre. Respetá estrictamente esta estructura:
 
@@ -248,6 +261,7 @@ Respondé EXCLUSIVAMENTE con un objeto JSON válido, sin backticks, sin texto in
   "resumen_hecho": "Breve descripción objetiva de los hechos en un párrafo",
   "nombre_victima": "Nombre completo de la/s víctima/s si figura en la noticia, sino null",
   "es_femicidio": false,
+  "tipo_nota": "suceso",
   "requiereRevision": false,
   "confianzaExtraccion": 90
 }`
@@ -294,6 +308,7 @@ function mapearRespuesta(resp: ExtraccionValidada): HechoExtraido {
     esFemicidio: resp.esFemicidio,
     confianzaExtraccion: resp.confianzaExtraccion,
     requiereRevision: resp.requiereRevision,
+    tipoNota: resp.tipoNota,
   }
 }
 
@@ -314,6 +329,7 @@ const RESPUESTA_FALLBACK: HechoExtraido = {
   esFemicidio: false,
   confianzaExtraccion: 0,
   requiereRevision: false,
+  tipoNota: null,
 }
 
 // ════════════════════════════════════════════

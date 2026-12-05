@@ -19,6 +19,8 @@
 // RESULTADO DE VALIDACIÓN
 // ════════════════════════════════════════════
 
+import { tipoNotaValido, type TipoNota } from './tipo-nota'
+
 export type Validacion<T> =
   | { ok: true; valor: T }
   | { ok: false; errores: string[] }
@@ -222,6 +224,8 @@ export interface ExtraccionValidada {
   esFemicidio: boolean
   requiereRevision: boolean
   confianzaExtraccion: number
+  /** Qué clase de nota es: solo un suceso puede crear un hecho nuevo. null = no informado. */
+  tipoNota: TipoNota | null
 }
 
 /**
@@ -274,6 +278,10 @@ export function validarExtraccion(
   const nombreVictima = textoOpcional(crudo.nombre_victima, 'nombre_victima', LARGO_MAX.nombreVictima)
   if (!nombreVictima.ok) errores.push(...nombreVictima.errores)
 
+  // tipo_nota es opcional: si falta o es inválido queda null y la decisión la
+  // toma la regla determinista (ver tipo-nota.ts). No invalida la extracción.
+  const tipoNota = tipoNotaValido(crudo.tipo_nota)
+
   const fecha = fechaRazonable(crudo.fecha_hecho, 'fecha_hecho', hoy)
   if (!fecha.ok) errores.push(...fecha.errores)
 
@@ -305,6 +313,7 @@ export function validarExtraccion(
       esFemicidio: crudo.es_femicidio === true,
       requiereRevision: crudo.requiereRevision === true,
       confianzaExtraccion: confianza.ok ? confianza.valor : 0,
+      tipoNota,
     },
   }
 }
