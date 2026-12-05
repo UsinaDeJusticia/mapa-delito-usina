@@ -92,3 +92,28 @@ describe('falsos positivos de la regla determinista', () => {
     assert.equal(esSucesoNuevo('suceso', 'Crimen en Rosario: la opinión pública pidió más seguridad tras el ataque'), true)
   })
 })
+
+describe('falsos positivos encontrados en la revisión adversarial', () => {
+  test('"condenaron el crimen" (la comunidad condena el hecho) sigue siendo suceso', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Vecinos condenaron el crimen de un joven de 22 años en Rosario'), true)
+    assert.equal(esSucesoNuevo('suceso', 'La Municipalidad condenó el asesinato de la docente en Moreno'), true)
+    assert.equal(esSucesoNuevo('suceso', 'La comunidad condena el homicidio y pide justicia'), true)
+  })
+
+  test('una condena judicial con pena sí descarta', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Condenaron a prisión perpetua al asesino de la joven de Rosario'), false)
+    assert.equal(esSucesoNuevo('suceso', 'Condenado a 15 años de prisión por el homicidio de su pareja'), false)
+  })
+
+  test('"a un año de su salida de prisión" no es aniversario', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Mataron a un hombre a un año de su salida de prisión'), true)
+  })
+
+  test('un hallazgo de un crimen de hace años sigue siendo suceso', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Descubrieron, a 3 años del crimen, el cuerpo de la víctima en un campo de Moreno'), true)
+  })
+
+  test('un aniversario real sigue descartando', () => {
+    assert.equal(esSucesoNuevo('suceso', 'A diez años del crimen de Blas Correas, familiares marcharon'), false)
+  })
+})

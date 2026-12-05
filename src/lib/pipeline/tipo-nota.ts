@@ -29,14 +29,17 @@ export function tipoNotaValido(valor: unknown): TipoNota | null {
 const JUDICIAL = [
   /\bdej[oó] firme\b/,
   /\bperpetua\b/,
-  /\bcondenad[oa]s?\b/,
-  /\bcondenar[oa]n\b/,
-  /\bcondena\b/,
-  /\bcondeno\b/,
+  // "condenaron el crimen" (la comunidad condena el hecho) no es una sentencia.
+  // Una condena judicial lleva la pena cerca: prisión, perpetua, reclusión.
+  /\bcondenad[oa]s?\b.{0,40}\b(prision|perpetua|reclusion|pena)\b/,
+  /\bcondeno\b.{0,40}\b(prision|perpetua|reclusion|pena)\b/,
+  /\bcondenaron\b.{0,40}\b(prision|perpetua|reclusion|pena)\b/,
+  /\bpena de (prision|muerte)\b/,
   /\bimputaron\b/,
   /\bimputacion\b/,
   /\babsuel[tv][oa]s?\b/,
   /\bsentencia\b/,
+  /\bsentenci[oó] a\b/,
   /\bjuicio (oral|por jurados?)\b/,
   /\bpedid[oa]s? de condena\b/,
   /\belevaci[oó]n a juicio\b/,
@@ -46,8 +49,10 @@ const JUDICIAL = [
 ]
 
 const ANIVERSARIO = [
-  /\ba (\w+|\d+) anos? (del|de la|de su) /,
-  /\bun ano (del|de la|de su) (crimen|asesinato|homicidio|femicidio|muerte)/,
+  // "a un año de su salida de prisión" no es un aniversario: hace falta
+  // una frase de crimen, y que la nota no sea un hallazgo ni un hecho nuevo.
+  /\ba (\w+|\d+) anos? (del|de la) (crimen|asesinato|homicidio|femicidio|muerte|ataque)\b/,
+  /\bun ano (del|de la) (crimen|asesinato|homicidio|femicidio|muerte)\b/,
   /\baniversario\b/,
   /\bhomenaje\b/,
   /\bmarcha a un ano\b/,
@@ -62,10 +67,13 @@ function normalizar(texto: string): string {
 }
 
 /** Regla determinista sobre titular y resumen. null si no hay señal clara. */
+/** Un hallazgo o un hecho nuevo describe un suceso, aunque mencione un crimen anterior. */
+const HALLAZGO = /\b(descubr|hallaron|hallad|encontr|rescat|detuvi|detuvo|detuvieron|mato|mataron)/
+
 export function detectarTipoNotaPorTexto(titulo: string, resumen?: string | null): TipoNota | null {
   const texto = normalizar(`${titulo} ${resumen ?? ''}`)
   if (JUDICIAL.some(r => r.test(texto))) return 'seguimiento_judicial'
-  if (ANIVERSARIO.some(r => r.test(texto))) return 'aniversario'
+  if (ANIVERSARIO.some(r => r.test(texto)) && !HALLAZGO.test(texto)) return 'aniversario'
   return null
 }
 
