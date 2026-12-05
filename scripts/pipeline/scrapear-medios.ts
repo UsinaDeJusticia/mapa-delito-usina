@@ -34,6 +34,7 @@ import { MAX_TOKENS_LLM } from '../../src/lib/pipeline/limites-llm'
 import { prisma } from '../../src/lib/mapa/queries'
 import { extraerDatosNoticia } from '../../src/lib/mapa/openrouter'
 import { deduplicar, clasificarCobertura, urlYaRegistrada } from '../../src/lib/mapa/deduplicador'
+import { esSucesoNuevo } from '../../src/lib/pipeline/tipo-nota'
 import {
   crearClienteLLM,
   parametrosExtraLLM,
@@ -794,6 +795,16 @@ async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion
   if (dedup.urlDuplicada) {
     log('⏭️', `URL ya procesada: ${noticia.url.slice(0, 50)}`)
     contadores.duplicados++
+    return
+  }
+
+  // ── Juicios, aniversarios y opinión ──
+  // Una nota que no describe un suceso solo puede sumar cobertura a un hecho
+  // que ya está en la base. Si no encontró ninguno, no se crea: el crimen
+  // de un juicio o de un aniversario no es un caso nuevo para el mapa.
+  if (!esSucesoNuevo(datos.tipoNota ?? null, noticia.titulo, datos.descripcionBreve) && dedup.esNuevo) {
+    log('📚', `Nota de seguimiento sin hecho previo, no se crea: "${noticia.titulo.slice(0, 60)}" — ${noticia.url}`)
+    contadores.descartados++
     return
   }
 
