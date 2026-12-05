@@ -2,7 +2,12 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { APIProvider, Map, useMap } from '@vis.gl/react-google-maps'
-import { PanelEstadisticas } from './PanelEstadisticas'
+// recharts pesa ~600 KB sin comprimir y el panel solo se ve al elegir una
+// provincia: se carga recién entonces, no con la página del mapa.
+const PanelEstadisticas = dynamic(
+  () => import('./PanelEstadisticas').then(m => m.PanelEstadisticas),
+  { ssr: false }
+)
 import { SliderAnios } from './SliderAnios'
 import { SelectorDelito } from './SelectorDelito'
 import { BuscadorProvincia } from './BuscadorProvincia'
@@ -27,6 +32,7 @@ import { useGeolocalizacion } from './hooks/useGeolocalizacion'
 import { precargarGeoJSON } from './hooks/useGeoJSON'
 import { useMapaData } from '@/hooks/useMapaData'
 import { agregarMetrica, formatearAgregado, detalleParcial, SIN_DATO } from '@/lib/mapa/metricas'
+import dynamic from 'next/dynamic'
 
 // ─── Tipos ───────────────────────────────────────────────
 interface ProvinciaData {

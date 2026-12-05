@@ -55,25 +55,35 @@ export function useDuckDB(): DuckDBState {
 
   useEffect(() => {
     mountedRef.current = true
+    let cancelado = false
 
-    if (!globalPromise) {
-      globalPromise = initDuckDB()
+    // La descarga del WebAssembly (~35 MB) no arranca con la página: espera a
+    // que cargue y el navegador esté ocioso, para no competir con los datos y
+    // la primera pintura. Hasta entonces los hooks usan la API.
+    const iniciar = () => {
+      if (cancelado) return
+      if (!globalPromise) globalPromise = initDuckDB()
+      globalPromise
+        .then(({ db, conn }) => {
+          if (mountedRef.current) setState({ status: 'ready', db, conn })
+        })
+        .catch((err) => {
+          globalPromise = null
+          if (mountedRef.current) setState({ status: 'error', error: err?.message ?? 'DuckDB init failed' })
+        })
     }
-
-    globalPromise
-      .then(({ db, conn }) => {
-        if (mountedRef.current) {
-          setState({ status: 'ready', db, conn })
-        }
-      })
-      .catch((err) => {
-        globalPromise = null
-        if (mountedRef.current) {
-          setState({ status: 'error', error: err?.message ?? 'DuckDB init failed' })
-        }
-      })
+    const programar = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(iniciar, { timeout: 4000 })
+      } else {
+        setTimeout(iniciar, 2000)
+      }
+    }
+    if (document.readyState === 'complete') programar()
+    else window.addEventListener('load', programar, { once: true })
 
     return () => {
+      cancelado = true
       mountedRef.current = false
     }
   }, [])

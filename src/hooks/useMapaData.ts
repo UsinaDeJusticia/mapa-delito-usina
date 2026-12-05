@@ -269,13 +269,16 @@ export function useMapaData(
         return
       }
 
-      if (duckState.status === 'error') {
-        const data = await fetchFromAPI(anio, fuente, tipoDelitoId, filtrosSAT, controller.signal)
-        if (!controller.signal.aborted) {
-          setResult({ ...data, loading: false, source: 'api' })
-        }
-        return
+      // DuckDB todavía no está listo (o falló): los datos salen de la API ya.
+      // Antes esta función esperaba la descarga del WebAssembly (~35 MB): en
+      // 4G lento los datos del mapa tardaban ~40 s en aparecer. Cuando DuckDB
+      // queda listo, el efecto vuelve a correr y reemplaza estos datos por los
+      // de DuckDB, que son los mismos.
+      const data = await fetchFromAPI(anio, fuente, tipoDelitoId, filtrosSAT, controller.signal)
+      if (!controller.signal.aborted) {
+        setResult({ ...data, loading: false, source: 'api' })
       }
+      return
     } catch {
       if (controller.signal.aborted) return
 
@@ -294,7 +297,6 @@ export function useMapaData(
   }, [duckState.status, duckConn, anio, fuente, tipoDelitoId, filtrosSAT])
 
   useEffect(() => {
-    if (duckState.status === 'loading') return
     loadData()
     return () => {
       abortRef.current?.abort()
@@ -316,8 +318,6 @@ export function useSATOpciones(): {
   const [source, setSource] = useState<'duckdb' | 'api' | null>(null)
 
   useEffect(() => {
-    if (duckState.status === 'loading') return
-
     async function load() {
       setLoading(true)
       try {

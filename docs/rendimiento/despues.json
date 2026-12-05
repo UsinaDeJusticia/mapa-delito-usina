@@ -1,0 +1,421 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "fecha": "2026-12-05T01:38:45.513Z",
+  "reps": 5,
+  "resultados": {
+    "escritorio /": {
+      "ttfb": 10.699999999953434,
+      "fcp": 56,
+      "lcp": 1204,
+      "cls": 0,
+      "load": 81,
+      "solicitudes": 175,
+      "jsPropioBytes": 238018,
+      "totalBytes": 1074528,
+      "jsPropioArchivos": 8,
+      "nodos": 455,
+      "fallidos": 1,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 4013
+        },
+        "Stylesheet": {
+          "n": 3,
+          "bytes": 12350
+        },
+        "Font": {
+          "n": 4,
+          "bytes": 223594
+        },
+        "Script": {
+          "n": 20,
+          "bytes": 535720
+        },
+        "Other": {
+          "n": 74,
+          "bytes": 87421
+        },
+        "Fetch": {
+          "n": 7,
+          "bytes": 93327
+        },
+        "Preflight": {
+          "n": 1,
+          "bytes": 0
+        },
+        "XHR": {
+          "n": 2,
+          "bytes": 6921
+        },
+        "Image": {
+          "n": 62,
+          "bytes": 92680
+        }
+      }
+    },
+    "escritorio /metodologia": {
+      "ttfb": 4.800000000046566,
+      "fcp": 92,
+      "lcp": 92,
+      "cls": 0,
+      "load": 86.60000000009313,
+      "solicitudes": 13,
+      "jsPropioBytes": 118054,
+      "totalBytes": 275143,
+      "jsPropioArchivos": 7,
+      "nodos": 139,
+      "fallidos": 0,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 7890
+        },
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Script": {
+          "n": 7,
+          "bytes": 118054
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        },
+        "Fetch": {
+          "n": 1,
+          "bytes": 3176
+        }
+      }
+    },
+    "escritorio /mapa-del-delito": {
+      "ttfb": 4.699999999953434,
+      "fcp": 44,
+      "lcp": 1132,
+      "cls": 0,
+      "load": 77.10000000009313,
+      "solicitudes": 173,
+      "jsPropioBytes": 238018,
+      "totalBytes": 1059468,
+      "jsPropioArchivos": 8,
+      "nodos": 455,
+      "fallidos": 1,
+      "porTipo": {
+        "Stylesheet": {
+          "n": 3,
+          "bytes": 12434
+        },
+        "Font": {
+          "n": 4,
+          "bytes": 228534
+        },
+        "Document": {
+          "n": 1,
+          "bytes": 4013
+        },
+        "Script": {
+          "n": 20,
+          "bytes": 535750
+        },
+        "Other": {
+          "n": 67,
+          "bytes": 79210
+        },
+        "Fetch": {
+          "n": 7,
+          "bytes": 93327
+        },
+        "Preflight": {
+          "n": 1,
+          "bytes": 0
+        },
+        "XHR": {
+          "n": 2,
+          "bytes": 6921
+        },
+        "Image": {
+          "n": 61,
+          "bytes": 91159
+        }
+      }
+    },
+    "escritorio /dashboard": {
+      "ttfb": 5.2999999998137355,
+      "fcp": 72,
+      "lcp": 72,
+      "cls": 0,
+      "load": 86.5999999998603,
+      "solicitudes": 11,
+      "jsPropioBytes": 112278,
+      "totalBytes": 263769,
+      "jsPropioArchivos": 5,
+      "nodos": 56,
+      "fallidos": 0,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 4179
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Script": {
+          "n": 5,
+          "bytes": 112278
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        },
+        "Fetch": {
+          "n": 1,
+          "bytes": 1289
+        }
+      }
+    },
+    "escritorio /admin/login": {
+      "ttfb": 7.100000000093132,
+      "fcp": 128,
+      "lcp": 128,
+      "cls": 0,
+      "load": 80.5,
+      "solicitudes": 14,
+      "jsPropioBytes": 118026,
+      "totalBytes": 271160,
+      "jsPropioArchivos": 7,
+      "nodos": 56,
+      "fallidos": 0,
+      "porTipo": {
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Document": {
+          "n": 1,
+          "bytes": 4385
+        },
+        "Script": {
+          "n": 7,
+          "bytes": 118026
+        },
+        "Fetch": {
+          "n": 2,
+          "bytes": 2726
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        }
+      }
+    },
+    "movil /": {
+      "ttfb": 162.60000000009313,
+      "fcp": 868,
+      "lcp": 868,
+      "cls": 0,
+      "load": 1825,
+      "solicitudes": 19,
+      "jsPropioBytes": 238018,
+      "totalBytes": 484145,
+      "jsPropioArchivos": 8,
+      "nodos": 93,
+      "fallidos": 1,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 4013
+        },
+        "Script": {
+          "n": 10,
+          "bytes": 329009
+        },
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        },
+        "Fetch": {
+          "n": 4,
+          "bytes": 5100
+        }
+      }
+    },
+    "movil /metodologia": {
+      "ttfb": 5.800000000046566,
+      "fcp": 744,
+      "lcp": 744,
+      "cls": 0,
+      "load": 1690.1999999999534,
+      "solicitudes": 13,
+      "jsPropioBytes": 118054,
+      "totalBytes": 275143,
+      "jsPropioArchivos": 7,
+      "nodos": 139,
+      "fallidos": 0,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 7890
+        },
+        "Script": {
+          "n": 7,
+          "bytes": 118054
+        },
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        },
+        "Fetch": {
+          "n": 1,
+          "bytes": 3176
+        }
+      }
+    },
+    "movil /mapa-del-delito": {
+      "ttfb": 5.699999999953434,
+      "fcp": 696,
+      "lcp": 696,
+      "cls": 0,
+      "load": 1638,
+      "solicitudes": 19,
+      "jsPropioBytes": 238018,
+      "totalBytes": 484145,
+      "jsPropioArchivos": 8,
+      "nodos": 93,
+      "fallidos": 1,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 4013
+        },
+        "Script": {
+          "n": 10,
+          "bytes": 329009
+        },
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        },
+        "Fetch": {
+          "n": 4,
+          "bytes": 5100
+        }
+      }
+    },
+    "movil /dashboard": {
+      "ttfb": 6,
+      "fcp": 700,
+      "lcp": 700,
+      "cls": 0,
+      "load": 1657,
+      "solicitudes": 11,
+      "jsPropioBytes": 112278,
+      "totalBytes": 263769,
+      "jsPropioArchivos": 5,
+      "nodos": 56,
+      "fallidos": 0,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 4179
+        },
+        "Script": {
+          "n": 5,
+          "bytes": 112278
+        },
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        },
+        "Fetch": {
+          "n": 1,
+          "bytes": 1289
+        }
+      }
+    },
+    "movil /admin/login": {
+      "ttfb": 8.200000000186265,
+      "fcp": 1828,
+      "lcp": 1828,
+      "cls": 0,
+      "load": 1681.2000000001863,
+      "solicitudes": 14,
+      "jsPropioBytes": 118026,
+      "totalBytes": 271160,
+      "jsPropioArchivos": 7,
+      "nodos": 56,
+      "fallidos": 0,
+      "porTipo": {
+        "Document": {
+          "n": 1,
+          "bytes": 4385
+        },
+        "Script": {
+          "n": 7,
+          "bytes": 118026
+        },
+        "Stylesheet": {
+          "n": 1,
+          "bytes": 7549
+        },
+        "Font": {
+          "n": 2,
+          "bytes": 136682
+        },
+        "Other": {
+          "n": 1,
+          "bytes": 1792
+        },
+        "Fetch": {
+          "n": 2,
+          "bytes": 2726
+        }
+      }
+    }
+  }
+}
