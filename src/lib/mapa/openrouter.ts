@@ -242,7 +242,7 @@ SESGO EDITORIAL: Los títulos suelen exagerar — "asesinato" puede ser "homicid
 
 TIPO DE NOTA — QUÉ CLASE DE NOTA ES (CRÍTICO):
 - "suceso": un crimen que se cometió o se descubrió en la nota (ataque, hallazgo de un cuerpo, detención en el momento del hecho).
-- "seguimiento_judicial": la nota trata de un crimen ya conocido que avanza en la justicia: imputación, juicio, elevación a juicio, condena, absolución, sentencia, perpetua, casación. No es un crimen nuevo aunque tenga víctima y fecha.
+- "seguimiento_judicial": la nota trata de un crimen ya conocido que avanza en la justicia: juicio, elevación a juicio, condena, absolución, sentencia, casación. No es un crimen nuevo aunque tenga víctima y fecha. Una detención o imputación informada por primera vez junto con el hecho, el mismo día, es "suceso", no seguimiento.
 - "aniversario": a un año, a X años del crimen, homenajes, marchas por un crimen anterior.
 - "opinion": editoriales, columnas, análisis.
 Si la nota habla de un crimen anterior (un juicio o un aniversario), va como "seguimiento_judicial" o "aniversario" aunque el crimen sea un homicidio claro. Ante la duda entre "suceso" y otra opción, elegí "suceso" solo si la nota describe el hecho en sí y no su trámite judicial o su recuerdo.
