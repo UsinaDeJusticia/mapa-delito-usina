@@ -11,9 +11,11 @@ describe('titulares reales del 19/11/2026', () => {
     assert.equal(esSucesoNuevo('suceso', t), false, 'aunque el modelo diga suceso')
   })
 
-  test('una imputación de policías es seguimiento', () => {
+  test('una imputación se decide por el modelo, no por la palabra: el mismo titular puede ser un crimen nuevo', () => {
     const t = 'Imputaron por homicidio a los cinco policías investigados por la muerte de Franco Jara en una comisaría de San Juan'
-    assert.equal(esSucesoNuevo('suceso', t), false)
+    assert.equal(esSucesoNuevo('seguimiento_judicial', t), false, 'si el modelo dice seguimiento, no crea')
+    assert.equal(esSucesoNuevo('suceso', t), true, 'si el modelo dice suceso, la regla no lo anula')
+    assert.equal(esSucesoNuevo('suceso', 'Imputaron a un hombre por el homicidio de un joven en Rosario'), true, 'primera nota del mismo día')
   })
 
   test('"pedidos de condena" de un choque mortal es seguimiento', () => {
@@ -115,5 +117,12 @@ describe('falsos positivos encontrados en la revisión adversarial', () => {
 
   test('un aniversario real sigue descartando', () => {
     assert.equal(esSucesoNuevo('suceso', 'A diez años del crimen de Blas Correas, familiares marcharon'), false)
+  })
+})
+
+describe('imputación y sentencias sin falsos positivos del revisor', () => {
+  test('"sentencia" a secas no descarta; "dictó sentencia" sí', () => {
+    assert.equal(esSucesoNuevo('suceso', 'Mataron a una mujer en Lomas: la familia pidió justicia y la sentencia del vecino'), true)
+    assert.equal(esSucesoNuevo('suceso', 'El tribunal dictó sentencia por el crimen de la joven de Lomas'), false)
   })
 })
