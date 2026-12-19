@@ -4,6 +4,7 @@ import { useEffect, useRef, useCallback, useState } from 'react'
 import { contenidoCeldaH3 } from '@/lib/mapa/infowindow-dom'
 import { useMap } from '@vis.gl/react-google-maps'
 import { cellToBoundary } from 'h3-js'
+import densidad from '../../../../public/data/h3-2025.json'
 import { useH3Density, getH3Resolution } from '@/hooks/useH3Density'
 
 const H3_COLORS = [
@@ -23,6 +24,11 @@ function getColor(count: number, maxCount: number): string {
   return H3_COLORS[index]
 }
 
+const celdas2025 = Object.entries(densidad).map(([h3Index, [count, victimas]]) => ({
+  h3Index, count, victimas, victimasParcial: false,
+}))
+const resumen2025 = { cells: celdas2025, maxCount: Math.max(...celdas2025.map(c => c.count)) }
+
 interface Props {
   anio: number
   visible: boolean
@@ -36,12 +42,13 @@ export function CapaH3({ anio, visible, fuente }: Props) {
   const [zoom, setZoom] = useState(4)
   const resolution = getH3Resolution(zoom)
 
-  const enabled = visible && fuente === 'sat'
-  const { cells, maxCount } = useH3Density(
+  const enabled = visible && fuente === 'sat' && anio !== 2025
+  const historico = useH3Density(
     enabled ? anio : null,
     resolution,
     enabled
   )
+  const { cells, maxCount } = anio === 2025 ? resumen2025 : historico
 
   useEffect(() => {
     if (!map) return
@@ -66,7 +73,7 @@ export function CapaH3({ anio, visible, fuente }: Props) {
     if (!map) return
     clearPolygons()
 
-    if (!visible || cells.length === 0) return
+    if (!visible || fuente !== 'sat' || cells.length === 0) return
 
     if (!infoRef.current) {
       infoRef.current = new google.maps.InfoWindow()
@@ -110,7 +117,7 @@ export function CapaH3({ anio, visible, fuente }: Props) {
     return () => {
       clearPolygons()
     }
-  }, [map, cells, maxCount, visible, clearPolygons])
+  }, [map, cells, maxCount, visible, fuente, clearPolygons])
 
   useEffect(() => {
     return () => {

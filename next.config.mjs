@@ -8,6 +8,9 @@ const nextConfig = {
   // muerta. Si algún día hay que excluir un paquete del bundle del servidor, la
   // clave nueva es `serverExternalPackages`.
   compress: true,
+  outputFileTracingIncludes: {
+    '/api/mapa/*': ['./public/data/*.parquet'],
+  },
   // El proyecto no usa `next/image` en ningún archivo (verificado: `grep -rn
   // "next/image" src/` no devuelve nada). El optimizador `/_next/image` queda
   // habilitado por defecto igual, procesando cualquier URL que se le pase con

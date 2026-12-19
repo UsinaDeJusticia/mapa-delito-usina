@@ -69,7 +69,7 @@ export function PanelEstadisticas({
     if (provincia.provinciaId) fetchTendencia()
   }, [provincia.provinciaId])
 
-  // Fetch top delitos para SNIC (desde materialized view)
+  // Fetch top delitos para SNIC (desde el corte publicado)
   useEffect(() => {
     if (fuente !== 'snic') {
       setTopDelitos([])
@@ -245,27 +245,9 @@ export function PanelEstadisticas({
                 </span>
               </div>
             </div>
-            {/*
-              Aclaración de lectura. Los femicidios se cuentan como categoría
-              propia, así que el total de homicidios dolosos no los incluye. Sin
-              esta nota, una baja del número se lee como "hubo menos homicidios"
-              cuando en realidad el dato se separó en dos categorías.
-            */}
-            <div className="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
-              <p className="text-xs text-amber-900">
-                Los <strong>femicidios se cuentan aparte</strong> y no están incluidos en este
-                total. Para la cifra comparable con la estadística oficial, sumá homicidios
-                dolosos más femicidios.{' '}
-                <a
-                  href="/metodologia"
-                  className="underline font-medium hover:text-amber-950"
-                >
-                  Ver metodología
-                </a>
-              </p>
-            </div>
-            <p className="text-xs text-gray-400 mt-3">
-              Filtros detallados (sexo, arma) disponibles próximamente.
+            <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              El total oficial ya incluye los femicidios registrados como homicidios dolosos.{' '}
+              <a href="/metodologia" className="underline">Ver metodología</a>
             </p>
           </div>
         </>
@@ -274,7 +256,7 @@ export function PanelEstadisticas({
       {/* Gráfico de línea: Evolución temporal (ambas fuentes) */}
       <div className="px-6 py-4 border-t border-gray-100">
         <h3 className="text-sm font-semibold text-gray-700 mb-3">
-          Evolución de homicidios dolosos
+          Evolución de homicidios dolosos · SNIC sin filtros
         </h3>
         {loadingTendencia ? (
           <div className="h-[180px] flex items-center justify-center text-gray-400">

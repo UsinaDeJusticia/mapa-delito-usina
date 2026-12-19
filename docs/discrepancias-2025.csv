@@ -1,0 +1,515 @@
+anio,provincia_id,jurisdiccion,codigo_snic,categoria,hechos_previos,hechos_revisados,victimas_previas,victimas_revisadas
+2022,50,Mendoza,1,Homicidios dolosos,67,66,68,67
+2023,02,Ciudad Autónoma de Buenos Aires,14_1,Trata de personas simple,83,89,131,154
+2023,02,Ciudad Autónoma de Buenos Aires,14_3,Otros delitos contra la libertad,1224,1229,1226,1236
+2023,02,Ciudad Autónoma de Buenos Aires,21_1,Extorsiones,302,732,,
+2023,02,Ciudad Autónoma de Buenos Aires,21_2,Secuestros extorsivos,40,38,,
+2023,02,Ciudad Autónoma de Buenos Aires,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,24,11565,,
+2023,02,Ciudad Autónoma de Buenos Aires,21_4,Estafas y defraudaciones asistidas virtualmente,7,9661,,
+2023,02,Ciudad Autónoma de Buenos Aires,21_5,Daños (no incluye informáticos),33,6402,,
+2023,02,Ciudad Autónoma de Buenos Aires,21_6,Acceso ilegal a sistemas informáticos y daños informáticos,0,88,,
+2023,02,Ciudad Autónoma de Buenos Aires,21_7,Otros delitos contra la propiedad,25164,1175,,
+2023,02,Ciudad Autónoma de Buenos Aires,22_3,Portación ilegal de armas de fuego,44,146,,
+2023,02,Ciudad Autónoma de Buenos Aires,27,Delitos contra la fe pública,459,1131,,
+2023,02,Ciudad Autónoma de Buenos Aires,28_1,Siembra y producción de estupefacientes,14,80,,
+2023,02,Ciudad Autónoma de Buenos Aires,28_10,Otros delitos previstos en la ley 23.737,128,162,,
+2023,02,Ciudad Autónoma de Buenos Aires,28_6,Tenencia simple de estupefacientes,717,867,,
+2023,02,Ciudad Autónoma de Buenos Aires,29_8,Otros delitos previstos en leyes especiales,1424,1796,,
+2023,02,Ciudad Autónoma de Buenos Aires,8,Otros delitos contra las personas,428,588,430,588
+2023,02,Ciudad Autónoma de Buenos Aires,9,Delitos contra el honor,11,69,11,69
+2023,06,Buenos Aires,14_1,Trata de personas simple,24,27,91,106
+2023,06,Buenos Aires,14_3,Otros delitos contra la libertad,4762,4759,5035,5032
+2023,10,Catamarca,14_1,Trata de personas simple,0,3,0,16
+2023,14,Córdoba,14_1,Trata de personas simple,3,12,41,211
+2023,18,Corrientes,14_1,Trata de personas simple,2,4,2,59
+2023,18,Corrientes,14_2,Trata de personas agravado,1,2,1,2
+2023,22,Chaco,14_1,Trata de personas simple,21,22,24,26
+2023,26,Chubut,14_1,Trata de personas simple,2,3,2,3
+2023,26,Chubut,14_3,Otros delitos contra la libertad,590,589,629,628
+2023,30,Entre Ríos,14_1,Trata de personas simple,1,4,1,4
+2023,30,Entre Ríos,14_2,Trata de personas agravado,0,1,0,3
+2023,34,Formosa,14_1,Trata de personas simple,1,2,2,3
+2023,38,Jujuy,14_1,Trata de personas simple,1,3,1,4
+2023,38,Jujuy,14_2,Trata de personas agravado,0,1,0,2
+2023,46,La Rioja,14_1,Trata de personas simple,0,3,0,15
+2023,46,La Rioja,14_2,Trata de personas agravado,0,1,0,3
+2023,46,La Rioja,14_3,Otros delitos contra la libertad,12,11,12,11
+2023,50,Mendoza,1,Homicidios dolosos,64,63,66,65
+2023,50,Mendoza,14_1,Trata de personas simple,7,16,8,173
+2023,50,Mendoza,14_2,Trata de personas agravado,1,2,1,32
+2023,54,Misiones,14_1,Trata de personas simple,0,4,0,7
+2023,54,Misiones,14_2,Trata de personas agravado,0,1,0,1
+2023,54,Misiones,14_3,Otros delitos contra la libertad,136,134,139,137
+2023,58,Neuquén,14_1,Trata de personas simple,8,13,21,34
+2023,62,Río Negro,14_1,Trata de personas simple,0,2,0,5
+2023,62,Río Negro,14_2,Trata de personas agravado,0,2,0,33
+2023,66,Salta,14_1,Trata de personas simple,0,5,0,27
+2023,66,Salta,14_2,Trata de personas agravado,0,1,0,3
+2023,78,Santa Cruz,14_1,Trata de personas simple,1,2,3,6
+2023,82,Santa Fe,1,Homicidios dolosos,383,384,398,399
+2023,82,Santa Fe,14_1,Trata de personas simple,48,56,73,175
+2023,82,Santa Fe,14_3,Otros delitos contra la libertad,618,619,641,642
+2023,86,Santiago del Estero,14_2,Trata de personas agravado,0,1,0,1
+2023,90,Tucumán,1,Homicidios dolosos,80,81,81,82
+2023,90,Tucumán,14_1,Trata de personas simple,10,11,17,19
+2023,90,Tucumán,14_3,Otros delitos contra la libertad,260,144,260,144
+2023,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",14_1,Trata de personas simple,5,9,7,16
+2024,02,Ciudad Autónoma de Buenos Aires,1,Homicidios dolosos,76,79,78,81
+2024,02,Ciudad Autónoma de Buenos Aires,11_2,Abuso sexual simple,1260,1283,1849,1873
+2024,02,Ciudad Autónoma de Buenos Aires,11_3,Abuso sexual agravado,191,201,272,282
+2024,02,Ciudad Autónoma de Buenos Aires,11_4,Ciberdelitos sexuales vinculados a menores,108,42,122,56
+2024,02,Ciudad Autónoma de Buenos Aires,11_5,Otros delitos contra la integridad sexual,157,160,224,227
+2024,02,Ciudad Autónoma de Buenos Aires,12,Delitos contra el estado civil,3,1,,
+2024,02,Ciudad Autónoma de Buenos Aires,13,Amenazas,7652,7645,,
+2024,02,Ciudad Autónoma de Buenos Aires,14_1,Trata de personas simple,59,82,142,205
+2024,02,Ciudad Autónoma de Buenos Aires,14_2,Trata de personas agravado,18,6,18,12
+2024,02,Ciudad Autónoma de Buenos Aires,14_3,Otros delitos contra la libertad,561,564,1110,1113
+2024,02,Ciudad Autónoma de Buenos Aires,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),68643,68550,,
+2024,02,Ciudad Autónoma de Buenos Aires,16,Tentativas de robo (excluye las agravadas por el res. de lesiones y/o muerte),9091,9130,,
+2024,02,Ciudad Autónoma de Buenos Aires,17,Robos agravados por el resultado de lesiones y/o muertes,233,234,,
+2024,02,Ciudad Autónoma de Buenos Aires,19,Hurtos,63535,63266,,
+2024,02,Ciudad Autónoma de Buenos Aires,20,Tentativas de hurto,3499,3510,,
+2024,02,Ciudad Autónoma de Buenos Aires,21_1,Extorsiones,386,661,,
+2024,02,Ciudad Autónoma de Buenos Aires,21_2,Secuestros extorsivos,28,15,,
+2024,02,Ciudad Autónoma de Buenos Aires,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,1018,15083,,
+2024,02,Ciudad Autónoma de Buenos Aires,21_4,Estafas y defraudaciones asistidas virtualmente,30660,11079,,
+2024,02,Ciudad Autónoma de Buenos Aires,21_5,Daños (no incluye informáticos),4766,6499,,
+2024,02,Ciudad Autónoma de Buenos Aires,21_6,Acceso ilegal a sistemas informáticos y daños informáticos,40,59,,
+2024,02,Ciudad Autónoma de Buenos Aires,21_7,Otros delitos contra la propiedad,791,1116,,
+2024,02,Ciudad Autónoma de Buenos Aires,22_2,Tenencia ilegal de armas de fuego,43,52,,
+2024,02,Ciudad Autónoma de Buenos Aires,22_3,Portación ilegal de armas de fuego,40,120,,
+2024,02,Ciudad Autónoma de Buenos Aires,22_7,Otros delitos contra la seguridad pública,606,589,,
+2024,02,Ciudad Autónoma de Buenos Aires,23,Delitos contra el orden público,97,103,,
+2024,02,Ciudad Autónoma de Buenos Aires,26,Delitos contra la administración pública,2238,2296,,
+2024,02,Ciudad Autónoma de Buenos Aires,27,Delitos contra la fe pública,254,1569,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_1,Siembra y producción de estupefacientes,11,108,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_10,Otros delitos previstos en la ley 23.737,2207,250,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_2,Comercialización y entrega de estupefacientes,1164,3668,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_3,Tenencia o entrega atenuada de estupefacientes,25,12,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_5,Organización y financiación de estupefacientes,1,2,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_6,Tenencia simple de estupefacientes,423,3161,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_7,Tenencia simple atenuada para uso personal de estupefacientes,7492,4991,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_8,Confabulación de estupefacientes,1,2,,
+2024,02,Ciudad Autónoma de Buenos Aires,28_9,Contrabando de estupefacientes,10,8,,
+2024,02,Ciudad Autónoma de Buenos Aires,29_1,Ley de residuos peligrosos,13,19,,
+2024,02,Ciudad Autónoma de Buenos Aires,29_2,Ley de fauna,1,11,,
+2024,02,Ciudad Autónoma de Buenos Aires,29_3,Delitos migratorios,3,6,,
+2024,02,Ciudad Autónoma de Buenos Aires,29_4,Obstrucción del código aduanero,3,0,,
+2024,02,Ciudad Autónoma de Buenos Aires,29_5,Contrabando Simple,71,188,,
+2024,02,Ciudad Autónoma de Buenos Aires,29_6,Contrabando Agravado,1,0,,
+2024,02,Ciudad Autónoma de Buenos Aires,29_8,Otros delitos previstos en leyes especiales,912,1836,,
+2024,02,Ciudad Autónoma de Buenos Aires,32,Delitos contra el orden económico y financiero,138,142,,
+2024,02,Ciudad Autónoma de Buenos Aires,5,Lesiones dolosas,9517,9498,11250,11248
+2024,02,Ciudad Autónoma de Buenos Aires,7,Lesiones culposas por otros hechos,138,316,166,384
+2024,02,Ciudad Autónoma de Buenos Aires,8,Otros delitos contra las personas,375,772,596,798
+2024,02,Ciudad Autónoma de Buenos Aires,9,Delitos contra el honor,7,68,9,68
+2024,06,Buenos Aires,10,Abusos sexuales con acceso carnal (violaciones),2307,2285,2307,2285
+2024,06,Buenos Aires,11_1,Tentativa de abuso sexual con acceso carnal,63,42,76,50
+2024,06,Buenos Aires,11_2,Abuso sexual simple,7438,7250,8873,9230
+2024,06,Buenos Aires,11_3,Abuso sexual agravado,211,219,257,274
+2024,06,Buenos Aires,11_4,Ciberdelitos sexuales vinculados a menores,51,129,54,132
+2024,06,Buenos Aires,11_5,Otros delitos contra la integridad sexual,3085,3120,3505,3600
+2024,06,Buenos Aires,13,Amenazas,69294,71132,,
+2024,06,Buenos Aires,14_1,Trata de personas simple,17,98,28,115
+2024,06,Buenos Aires,14_2,Trata de personas agravado,1,10,1,24
+2024,06,Buenos Aires,14_3,Otros delitos contra la libertad,2748,5526,3162,5839
+2024,06,Buenos Aires,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),120692,124452,,
+2024,06,Buenos Aires,16,Tentativas de robo (excluye las agravadas por el res. de lesiones y/o muerte),10013,10110,,
+2024,06,Buenos Aires,17,Robos agravados por el resultado de lesiones y/o muertes,4178,4131,,
+2024,06,Buenos Aires,18,Tentativas de robo agravado por el resultado de lesiones y/o muertes,884,888,,
+2024,06,Buenos Aires,19,Hurtos,91215,87827,,
+2024,06,Buenos Aires,2,Homicidios dolosos en grado de tentativa,718,719,978,812
+2024,06,Buenos Aires,20,Tentativas de hurto,5206,5217,,
+2024,06,Buenos Aires,21_1,Extorsiones,260,202,,
+2024,06,Buenos Aires,21_2,Secuestros extorsivos,13,33,,
+2024,06,Buenos Aires,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,16036,17857,,
+2024,06,Buenos Aires,21_4,Estafas y defraudaciones asistidas virtualmente,6271,6300,,
+2024,06,Buenos Aires,21_5,Daños (no incluye informáticos),18601,21980,,
+2024,06,Buenos Aires,21_6,Acceso ilegal a sistemas informáticos y daños informáticos,6,7,,
+2024,06,Buenos Aires,21_7,Otros delitos contra la propiedad,5412,5572,,
+2024,06,Buenos Aires,22_2,Tenencia ilegal de armas de fuego,60,80,,
+2024,06,Buenos Aires,22_3,Portación ilegal de armas de fuego,465,473,,
+2024,06,Buenos Aires,22_6,Omisión adulteración y supresión de marcaje,2,1,,
+2024,06,Buenos Aires,22_7,Otros delitos contra la seguridad pública,11138,11153,,
+2024,06,Buenos Aires,23,Delitos contra el orden público,1176,1172,,
+2024,06,Buenos Aires,26,Delitos contra la administración pública,17535,17790,,
+2024,06,Buenos Aires,27,Delitos contra la fe pública,5836,5182,,
+2024,06,Buenos Aires,28_1,Siembra y producción de estupefacientes,37,36,,
+2024,06,Buenos Aires,28_10,Otros delitos previstos en la ley 23.737,6298,5572,,
+2024,06,Buenos Aires,28_2,Comercialización y entrega de estupefacientes,2406,2673,,
+2024,06,Buenos Aires,28_3,Tenencia o entrega atenuada de estupefacientes,4,0,,
+2024,06,Buenos Aires,28_6,Tenencia simple de estupefacientes,1171,5295,,
+2024,06,Buenos Aires,28_7,Tenencia simple atenuada para uso personal de estupefacientes,28774,28740,,
+2024,06,Buenos Aires,29_1,Ley de residuos peligrosos,1,29,,
+2024,06,Buenos Aires,29_2,Ley de fauna,23,40,,
+2024,06,Buenos Aires,29_3,Delitos migratorios,78,147,,
+2024,06,Buenos Aires,29_5,Contrabando Simple,153,267,,
+2024,06,Buenos Aires,29_8,Otros delitos previstos en leyes especiales,8038,11175,,
+2024,06,Buenos Aires,30,Contravenciones,4825,4461,,
+2024,06,Buenos Aires,32,Delitos contra el orden económico y financiero,58,437,,
+2024,06,Buenos Aires,4,Homicidios culposos por otros hechos,89,89,117,109
+2024,06,Buenos Aires,5,Lesiones dolosas,66484,66080,72678,72240
+2024,06,Buenos Aires,6,Lesiones culposas en Accidentes Viales,34749,35207,43054,40831
+2024,06,Buenos Aires,7,Lesiones culposas por otros hechos,986,1001,1132,1108
+2024,06,Buenos Aires,8,Otros delitos contra las personas,1702,2207,1975,2375
+2024,06,Buenos Aires,9,Delitos contra el honor,17,12,18,12
+2024,10,Catamarca,14_1,Trata de personas simple,0,1,0,8
+2024,10,Catamarca,14_3,Otros delitos contra la libertad,167,169,167,169
+2024,10,Catamarca,21_7,Otros delitos contra la propiedad,623,624,,
+2024,10,Catamarca,28_2,Comercialización y entrega de estupefacientes,16,35,,
+2024,10,Catamarca,28_6,Tenencia simple de estupefacientes,268,323,,
+2024,14,Córdoba,11_2,Abuso sexual simple,280,285,284,291
+2024,14,Córdoba,11_3,Abuso sexual agravado,15,16,15,16
+2024,14,Córdoba,13,Amenazas,11153,11158,,
+2024,14,Córdoba,14_1,Trata de personas simple,5,17,6,24
+2024,14,Córdoba,14_2,Trata de personas agravado,1,4,1,14
+2024,14,Córdoba,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),68037,68040,,
+2024,14,Córdoba,17,Robos agravados por el resultado de lesiones y/o muertes,32,34,,
+2024,14,Córdoba,19,Hurtos,48335,48337,,
+2024,14,Córdoba,21_2,Secuestros extorsivos,0,1,,
+2024,14,Córdoba,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,8646,8649,,
+2024,14,Córdoba,21_4,Estafas y defraudaciones asistidas virtualmente,3370,3393,,
+2024,14,Córdoba,21_7,Otros delitos contra la propiedad,5368,5399,,
+2024,14,Córdoba,22_2,Tenencia ilegal de armas de fuego,81,85,,
+2024,14,Córdoba,23,Delitos contra el orden público,84,91,,
+2024,14,Córdoba,26,Delitos contra la administración pública,1808,1809,,
+2024,14,Córdoba,27,Delitos contra la fe pública,119,172,,
+2024,14,Córdoba,28_1,Siembra y producción de estupefacientes,15,16,,
+2024,14,Córdoba,28_10,Otros delitos previstos en la ley 23.737,368,360,,
+2024,14,Córdoba,28_2,Comercialización y entrega de estupefacientes,139,317,,
+2024,14,Córdoba,28_6,Tenencia simple de estupefacientes,215,2673,,
+2024,14,Córdoba,28_7,Tenencia simple atenuada para uso personal de estupefacientes,110,109,,
+2024,14,Córdoba,29_1,Ley de residuos peligrosos,8,10,,
+2024,14,Córdoba,29_2,Ley de fauna,78,80,,
+2024,14,Córdoba,29_3,Delitos migratorios,124,126,,
+2024,14,Córdoba,29_5,Contrabando Simple,106,148,,
+2024,14,Córdoba,29_8,Otros delitos previstos en leyes especiales,5085,5087,,
+2024,14,Córdoba,3,Muertes en accidentes viales,345,360,379,394
+2024,14,Córdoba,32,Delitos contra el orden económico y financiero,24,197,,
+2024,14,Córdoba,7,Lesiones culposas por otros hechos,604,605,636,637
+2024,18,Corrientes,1,Homicidios dolosos,32,31,35,33
+2024,18,Corrientes,11_3,Abuso sexual agravado,17,18,17,18
+2024,18,Corrientes,14_1,Trata de personas simple,0,3,0,3
+2024,18,Corrientes,14_2,Trata de personas agravado,0,3,0,46
+2024,18,Corrientes,14_3,Otros delitos contra la libertad,177,176,179,178
+2024,18,Corrientes,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),5903,5905,,
+2024,18,Corrientes,19,Hurtos,3769,3768,,
+2024,18,Corrientes,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,796,794,,
+2024,18,Corrientes,22_2,Tenencia ilegal de armas de fuego,69,75,,
+2024,18,Corrientes,26,Delitos contra la administración pública,1028,1029,,
+2024,18,Corrientes,27,Delitos contra la fe pública,126,122,,
+2024,18,Corrientes,28_1,Siembra y producción de estupefacientes,5,6,,
+2024,18,Corrientes,28_10,Otros delitos previstos en la ley 23.737,87,83,,
+2024,18,Corrientes,28_2,Comercialización y entrega de estupefacientes,42,76,,
+2024,18,Corrientes,28_6,Tenencia simple de estupefacientes,44,83,,
+2024,18,Corrientes,29_2,Ley de fauna,384,385,,
+2024,18,Corrientes,29_5,Contrabando Simple,1037,1044,,
+2024,18,Corrientes,32,Delitos contra el orden económico y financiero,7,10,,
+2024,18,Corrientes,5,Lesiones dolosas,2037,2038,2048,2049
+2024,22,Chaco,11_3,Abuso sexual agravado,114,115,127,128
+2024,22,Chaco,14_1,Trata de personas simple,23,24,29,30
+2024,22,Chaco,14_2,Trata de personas agravado,0,1,0,1
+2024,22,Chaco,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),5309,5316,,
+2024,22,Chaco,19,Hurtos,8137,8135,,
+2024,22,Chaco,20,Tentativas de hurto,611,612,,
+2024,22,Chaco,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,387,390,,
+2024,22,Chaco,21_7,Otros delitos contra la propiedad,147,150,,
+2024,22,Chaco,22_2,Tenencia ilegal de armas de fuego,131,132,,
+2024,22,Chaco,26,Delitos contra la administración pública,1100,1102,,
+2024,22,Chaco,27,Delitos contra la fe pública,113,117,,
+2024,22,Chaco,28_2,Comercialización y entrega de estupefacientes,274,276,,
+2024,22,Chaco,28_6,Tenencia simple de estupefacientes,633,676,,
+2024,22,Chaco,29_5,Contrabando Simple,339,347,,
+2024,22,Chaco,5,Lesiones dolosas,2705,2706,2898,2899
+2024,22,Chaco,7,Lesiones culposas por otros hechos,25,26,31,32
+2024,26,Chubut,11_2,Abuso sexual simple,277,279,286,288
+2024,26,Chubut,11_4,Ciberdelitos sexuales vinculados a menores,10,18,10,18
+2024,26,Chubut,13,Amenazas,3496,3498,,
+2024,26,Chubut,14_1,Trata de personas simple,1,10,1,10
+2024,26,Chubut,14_3,Otros delitos contra la libertad,455,454,472,471
+2024,26,Chubut,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),4119,4117,,
+2024,26,Chubut,19,Hurtos,4778,4777,,
+2024,26,Chubut,20,Tentativas de hurto,762,765,,
+2024,26,Chubut,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,2402,2403,,
+2024,26,Chubut,21_4,Estafas y defraudaciones asistidas virtualmente,0,1,,
+2024,26,Chubut,21_7,Otros delitos contra la propiedad,266,270,,
+2024,26,Chubut,22_2,Tenencia ilegal de armas de fuego,113,114,,
+2024,26,Chubut,22_7,Otros delitos contra la seguridad pública,180,181,,
+2024,26,Chubut,26,Delitos contra la administración pública,1703,1706,,
+2024,26,Chubut,27,Delitos contra la fe pública,137,138,,
+2024,26,Chubut,28_1,Siembra y producción de estupefacientes,1,2,,
+2024,26,Chubut,28_2,Comercialización y entrega de estupefacientes,6,36,,
+2024,26,Chubut,28_6,Tenencia simple de estupefacientes,442,512,,
+2024,26,Chubut,29_3,Delitos migratorios,19,53,,
+2024,26,Chubut,29_8,Otros delitos previstos en leyes especiales,1655,1656,,
+2024,26,Chubut,32,Delitos contra el orden económico y financiero,1,4,,
+2024,26,Chubut,5,Lesiones dolosas,1836,1838,1918,1920
+2024,26,Chubut,7,Lesiones culposas por otros hechos,499,501,544,546
+2024,30,Entre Ríos,11_2,Abuso sexual simple,247,248,250,251
+2024,30,Entre Ríos,14_1,Trata de personas simple,15,17,15,18
+2024,30,Entre Ríos,14_2,Trata de personas agravado,5,7,5,9
+2024,30,Entre Ríos,16,Tentativas de robo (excluye las agravadas por el res. de lesiones y/o muerte),835,838,,
+2024,30,Entre Ríos,20,Tentativas de hurto,788,789,,
+2024,30,Entre Ríos,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,2799,2806,,
+2024,30,Entre Ríos,21_7,Otros delitos contra la propiedad,865,866,,
+2024,30,Entre Ríos,22_7,Otros delitos contra la seguridad pública,362,364,,
+2024,30,Entre Ríos,26,Delitos contra la administración pública,332,334,,
+2024,30,Entre Ríos,27,Delitos contra la fe pública,19,23,,
+2024,30,Entre Ríos,28_10,Otros delitos previstos en la ley 23.737,349,302,,
+2024,30,Entre Ríos,28_2,Comercialización y entrega de estupefacientes,159,175,,
+2024,30,Entre Ríos,28_6,Tenencia simple de estupefacientes,126,237,,
+2024,30,Entre Ríos,29_1,Ley de residuos peligrosos,0,3,,
+2024,30,Entre Ríos,29_2,Ley de fauna,29,33,,
+2024,30,Entre Ríos,29_3,Delitos migratorios,41,40,,
+2024,30,Entre Ríos,29_5,Contrabando Simple,647,657,,
+2024,30,Entre Ríos,29_8,Otros delitos previstos en leyes especiales,6384,6376,,
+2024,30,Entre Ríos,32,Delitos contra el orden económico y financiero,9,18,,
+2024,34,Formosa,11_3,Abuso sexual agravado,1,2,1,2
+2024,34,Formosa,14_1,Trata de personas simple,1,2,1,5
+2024,34,Formosa,14_2,Trata de personas agravado,0,3,0,34
+2024,34,Formosa,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),4064,4063,,
+2024,34,Formosa,19,Hurtos,6058,6057,,
+2024,34,Formosa,20,Tentativas de hurto,467,470,,
+2024,34,Formosa,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,79,80,,
+2024,34,Formosa,21_7,Otros delitos contra la propiedad,646,648,,
+2024,34,Formosa,22_2,Tenencia ilegal de armas de fuego,63,61,,
+2024,34,Formosa,26,Delitos contra la administración pública,1135,1142,,
+2024,34,Formosa,28_6,Tenencia simple de estupefacientes,585,593,,
+2024,34,Formosa,29_5,Contrabando Simple,1888,1895,,
+2024,34,Formosa,29_6,Contrabando Agravado,13,2,,
+2024,34,Formosa,29_8,Otros delitos previstos en leyes especiales,75,78,,
+2024,34,Formosa,32,Delitos contra el orden económico y financiero,7,8,,
+2024,34,Formosa,5,Lesiones dolosas,2840,2841,3370,3371
+2024,38,Jujuy,11_2,Abuso sexual simple,532,533,556,557
+2024,38,Jujuy,11_4,Ciberdelitos sexuales vinculados a menores,16,17,16,17
+2024,38,Jujuy,14_1,Trata de personas simple,3,7,5,9
+2024,38,Jujuy,14_3,Otros delitos contra la libertad,280,281,296,297
+2024,38,Jujuy,16,Tentativas de robo (excluye las agravadas por el res. de lesiones y/o muerte),517,518,,
+2024,38,Jujuy,17,Robos agravados por el resultado de lesiones y/o muertes,532,533,,
+2024,38,Jujuy,21_7,Otros delitos contra la propiedad,472,473,,
+2024,38,Jujuy,28_10,Otros delitos previstos en la ley 23.737,100,94,,
+2024,38,Jujuy,28_2,Comercialización y entrega de estupefacientes,237,220,,
+2024,38,Jujuy,28_6,Tenencia simple de estupefacientes,112,160,,
+2024,38,Jujuy,28_9,Contrabando de estupefacientes,5,2,,
+2024,38,Jujuy,29_3,Delitos migratorios,42,89,,
+2024,38,Jujuy,29_5,Contrabando Simple,1427,1458,,
+2024,38,Jujuy,29_6,Contrabando Agravado,3,2,,
+2024,38,Jujuy,5,Lesiones dolosas,3617,3618,3950,3951
+2024,42,La Pampa,14_1,Trata de personas simple,1,0,1,0
+2024,42,La Pampa,21_2,Secuestros extorsivos,2,4,,
+2024,42,La Pampa,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,146,149,,
+2024,42,La Pampa,22_3,Portación ilegal de armas de fuego,0,1,,
+2024,42,La Pampa,26,Delitos contra la administración pública,631,632,,
+2024,42,La Pampa,27,Delitos contra la fe pública,5,8,,
+2024,42,La Pampa,28_1,Siembra y producción de estupefacientes,119,120,,
+2024,42,La Pampa,28_10,Otros delitos previstos en la ley 23.737,54,2,,
+2024,42,La Pampa,28_2,Comercialización y entrega de estupefacientes,102,92,,
+2024,42,La Pampa,28_6,Tenencia simple de estupefacientes,609,654,,
+2024,42,La Pampa,28_9,Contrabando de estupefacientes,40,39,,
+2024,42,La Pampa,29_3,Delitos migratorios,1,5,,
+2024,42,La Pampa,32,Delitos contra el orden económico y financiero,0,3,,
+2024,42,La Pampa,5,Lesiones dolosas,1292,1291,1331,1330
+2024,42,La Pampa,7,Lesiones culposas por otros hechos,6,7,32,33
+2024,46,La Rioja,14_2,Trata de personas agravado,0,1,0,4
+2024,46,La Rioja,27,Delitos contra la fe pública,2,5,,
+2024,46,La Rioja,28_2,Comercialización y entrega de estupefacientes,17,28,,
+2024,46,La Rioja,28_6,Tenencia simple de estupefacientes,26,78,,
+2024,46,La Rioja,29_5,Contrabando Simple,40,41,,
+2024,46,La Rioja,29_8,Otros delitos previstos en leyes especiales,942,943,,
+2024,50,Mendoza,11_2,Abuso sexual simple,1949,1950,1949,1950
+2024,50,Mendoza,11_3,Abuso sexual agravado,39,40,39,40
+2024,50,Mendoza,11_4,Ciberdelitos sexuales vinculados a menores,246,247,246,247
+2024,50,Mendoza,13,Amenazas,17237,17239,,
+2024,50,Mendoza,14_1,Trata de personas simple,7,20,7,66
+2024,50,Mendoza,14_2,Trata de personas agravado,0,4,0,66
+2024,50,Mendoza,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),31234,31236,,
+2024,50,Mendoza,21_2,Secuestros extorsivos,11,10,,
+2024,50,Mendoza,21_4,Estafas y defraudaciones asistidas virtualmente,1286,1287,,
+2024,50,Mendoza,21_7,Otros delitos contra la propiedad,1514,1517,,
+2024,50,Mendoza,22_2,Tenencia ilegal de armas de fuego,561,562,,
+2024,50,Mendoza,27,Delitos contra la fe pública,459,417,,
+2024,50,Mendoza,28_10,Otros delitos previstos en la ley 23.737,1039,168,,
+2024,50,Mendoza,28_2,Comercialización y entrega de estupefacientes,519,448,,
+2024,50,Mendoza,28_6,Tenencia simple de estupefacientes,1074,1187,,
+2024,50,Mendoza,28_7,Tenencia simple atenuada para uso personal de estupefacientes,1966,1868,,
+2024,50,Mendoza,28_9,Contrabando de estupefacientes,41,25,,
+2024,50,Mendoza,29_5,Contrabando Simple,388,393,,
+2024,50,Mendoza,29_8,Otros delitos previstos en leyes especiales,3967,3968,,
+2024,50,Mendoza,5,Lesiones dolosas,14876,14879,14876,14879
+2024,50,Mendoza,8,Otros delitos contra las personas,2317,2316,2317,2316
+2024,54,Misiones,11_2,Abuso sexual simple,668,670,686,688
+2024,54,Misiones,11_4,Ciberdelitos sexuales vinculados a menores,11,12,11,12
+2024,54,Misiones,13,Amenazas,3075,3074,,
+2024,54,Misiones,14_1,Trata de personas simple,0,3,0,3
+2024,54,Misiones,14_2,Trata de personas agravado,0,3,0,3
+2024,54,Misiones,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),6187,6182,,
+2024,54,Misiones,19,Hurtos,9026,9025,,
+2024,54,Misiones,21_2,Secuestros extorsivos,0,1,,
+2024,54,Misiones,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,791,790,,
+2024,54,Misiones,21_7,Otros delitos contra la propiedad,517,519,,
+2024,54,Misiones,22_2,Tenencia ilegal de armas de fuego,138,139,,
+2024,54,Misiones,26,Delitos contra la administración pública,1210,1213,,
+2024,54,Misiones,27,Delitos contra la fe pública,200,201,,
+2024,54,Misiones,28_10,Otros delitos previstos en la ley 23.737,247,245,,
+2024,54,Misiones,28_2,Comercialización y entrega de estupefacientes,99,102,,
+2024,54,Misiones,28_6,Tenencia simple de estupefacientes,20,77,,
+2024,54,Misiones,28_9,Contrabando de estupefacientes,106,107,,
+2024,54,Misiones,29_5,Contrabando Simple,1964,2024,,
+2024,54,Misiones,29_8,Otros delitos previstos en leyes especiales,597,595,,
+2024,54,Misiones,5,Lesiones dolosas,1835,1837,1904,1906
+2024,58,Neuquén,11_2,Abuso sexual simple,142,143,148,149
+2024,58,Neuquén,11_3,Abuso sexual agravado,3,4,3,4
+2024,58,Neuquén,14_1,Trata de personas simple,6,7,19,31
+2024,58,Neuquén,14_3,Otros delitos contra la libertad,107,103,109,105
+2024,58,Neuquén,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),9413,9417,,
+2024,58,Neuquén,19,Hurtos,5067,5068,,
+2024,58,Neuquén,20,Tentativas de hurto,772,773,,
+2024,58,Neuquén,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,1196,1195,,
+2024,58,Neuquén,21_7,Otros delitos contra la propiedad,77,79,,
+2024,58,Neuquén,26,Delitos contra la administración pública,812,814,,
+2024,58,Neuquén,28_2,Comercialización y entrega de estupefacientes,340,358,,
+2024,58,Neuquén,28_3,Tenencia o entrega atenuada de estupefacientes,12,11,,
+2024,58,Neuquén,28_6,Tenencia simple de estupefacientes,296,422,,
+2024,58,Neuquén,29_2,Ley de fauna,10,13,,
+2024,58,Neuquén,29_3,Delitos migratorios,44,120,,
+2024,58,Neuquén,29_5,Contrabando Simple,18,26,,
+2024,58,Neuquén,29_8,Otros delitos previstos en leyes especiales,79,85,,
+2024,58,Neuquén,32,Delitos contra el orden económico y financiero,3,21,,
+2024,62,Río Negro,11_2,Abuso sexual simple,0,4,0,4
+2024,62,Río Negro,11_3,Abuso sexual agravado,0,2,0,2
+2024,62,Río Negro,11_4,Ciberdelitos sexuales vinculados a menores,15,16,15,16
+2024,62,Río Negro,13,Amenazas,2738,2740,,
+2024,62,Río Negro,14_1,Trata de personas simple,0,3,0,3
+2024,62,Río Negro,14_2,Trata de personas agravado,1,2,1,5
+2024,62,Río Negro,14_3,Otros delitos contra la libertad,476,475,500,499
+2024,62,Río Negro,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),7189,7197,,
+2024,62,Río Negro,16,Tentativas de robo (excluye las agravadas por el res. de lesiones y/o muerte),312,313,,
+2024,62,Río Negro,19,Hurtos,6528,6532,,
+2024,62,Río Negro,21_2,Secuestros extorsivos,0,1,,
+2024,62,Río Negro,21_7,Otros delitos contra la propiedad,161,164,,
+2024,62,Río Negro,22_2,Tenencia ilegal de armas de fuego,186,188,,
+2024,62,Río Negro,26,Delitos contra la administración pública,1695,1701,,
+2024,62,Río Negro,27,Delitos contra la fe pública,202,204,,
+2024,62,Río Negro,28_1,Siembra y producción de estupefacientes,4,5,,
+2024,62,Río Negro,28_2,Comercialización y entrega de estupefacientes,13,62,,
+2024,62,Río Negro,28_6,Tenencia simple de estupefacientes,280,471,,
+2024,62,Río Negro,29_2,Ley de fauna,18,19,,
+2024,62,Río Negro,29_3,Delitos migratorios,29,132,,
+2024,62,Río Negro,29_5,Contrabando Simple,9,14,,
+2024,62,Río Negro,29_8,Otros delitos previstos en leyes especiales,85,93,,
+2024,62,Río Negro,32,Delitos contra el orden económico y financiero,0,40,,
+2024,62,Río Negro,5,Lesiones dolosas,2359,2360,2737,2738
+2024,62,Río Negro,7,Lesiones culposas por otros hechos,1,2,1,2
+2024,66,Salta,11_2,Abuso sexual simple,623,624,623,624
+2024,66,Salta,11_4,Ciberdelitos sexuales vinculados a menores,49,51,49,51
+2024,66,Salta,14_1,Trata de personas simple,0,2,0,2
+2024,66,Salta,14_2,Trata de personas agravado,0,1,0,2
+2024,66,Salta,14_3,Otros delitos contra la libertad,2405,2404,2405,2404
+2024,66,Salta,16,Tentativas de robo (excluye las agravadas por el res. de lesiones y/o muerte),1613,1614,,
+2024,66,Salta,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,4688,4690,,
+2024,66,Salta,21_6,Acceso ilegal a sistemas informáticos y daños informáticos,0,1,,
+2024,66,Salta,22_2,Tenencia ilegal de armas de fuego,205,206,,
+2024,66,Salta,28_10,Otros delitos previstos en la ley 23.737,189,183,,
+2024,66,Salta,28_2,Comercialización y entrega de estupefacientes,457,735,,
+2024,66,Salta,28_6,Tenencia simple de estupefacientes,25,119,,
+2024,66,Salta,28_9,Contrabando de estupefacientes,51,43,,
+2024,66,Salta,29_3,Delitos migratorios,68,72,,
+2024,66,Salta,29_5,Contrabando Simple,3987,4084,,
+2024,66,Salta,32,Delitos contra el orden económico y financiero,6,10,,
+2024,70,San Juan,14_1,Trata de personas simple,0,2,0,5
+2024,70,San Juan,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),12120,12119,,
+2024,70,San Juan,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,420,417,,
+2024,70,San Juan,28_10,Otros delitos previstos en la ley 23.737,31,20,,
+2024,70,San Juan,28_2,Comercialización y entrega de estupefacientes,94,84,,
+2024,70,San Juan,28_6,Tenencia simple de estupefacientes,274,376,,
+2024,70,San Juan,29_8,Otros delitos previstos en leyes especiales,209,210,,
+2024,70,San Juan,5,Lesiones dolosas,3669,3668,3799,3798
+2024,74,San Luis,11_2,Abuso sexual simple,162,163,167,168
+2024,74,San Luis,14_1,Trata de personas simple,4,6,4,6
+2024,74,San Luis,14_3,Otros delitos contra la libertad,245,247,250,252
+2024,74,San Luis,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),3263,3267,,
+2024,74,San Luis,17,Robos agravados por el resultado de lesiones y/o muertes,7,8,,
+2024,74,San Luis,21_7,Otros delitos contra la propiedad,194,197,,
+2024,74,San Luis,22_2,Tenencia ilegal de armas de fuego,80,81,,
+2024,74,San Luis,26,Delitos contra la administración pública,999,1000,,
+2024,74,San Luis,27,Delitos contra la fe pública,14,20,,
+2024,74,San Luis,28_10,Otros delitos previstos en la ley 23.737,50,31,,
+2024,74,San Luis,28_2,Comercialización y entrega de estupefacientes,240,237,,
+2024,74,San Luis,28_6,Tenencia simple de estupefacientes,850,947,,
+2024,74,San Luis,28_7,Tenencia simple atenuada para uso personal de estupefacientes,6,4,,
+2024,74,San Luis,29_5,Contrabando Simple,1,12,,
+2024,74,San Luis,32,Delitos contra el orden económico y financiero,0,1,,
+2024,78,Santa Cruz,19,Hurtos,2924,2926,,
+2024,78,Santa Cruz,20,Tentativas de hurto,76,77,,
+2024,78,Santa Cruz,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,795,796,,
+2024,78,Santa Cruz,21_7,Otros delitos contra la propiedad,133,134,,
+2024,78,Santa Cruz,23,Delitos contra el orden público,2,3,,
+2024,78,Santa Cruz,28_2,Comercialización y entrega de estupefacientes,8,9,,
+2024,78,Santa Cruz,28_6,Tenencia simple de estupefacientes,29,37,,
+2024,78,Santa Cruz,29_5,Contrabando Simple,8,12,,
+2024,78,Santa Cruz,5,Lesiones dolosas,1854,1856,1909,1911
+2024,82,Santa Fe,1,Homicidios dolosos,169,170,178,179
+2024,82,Santa Fe,11_3,Abuso sexual agravado,256,259,259,262
+2024,82,Santa Fe,11_4,Ciberdelitos sexuales vinculados a menores,68,69,68,69
+2024,82,Santa Fe,11_5,Otros delitos contra la integridad sexual,489,490,512,513
+2024,82,Santa Fe,13,Amenazas,14902,14910,,
+2024,82,Santa Fe,14_1,Trata de personas simple,13,16,17,20
+2024,82,Santa Fe,14_3,Otros delitos contra la libertad,903,906,972,975
+2024,82,Santa Fe,15,Robos (excluye los agravados por el resultado de lesiones y/o muertes),41828,41840,,
+2024,82,Santa Fe,16,Tentativas de robo (excluye las agravadas por el res. de lesiones y/o muerte),3352,3359,,
+2024,82,Santa Fe,17,Robos agravados por el resultado de lesiones y/o muertes,194,195,,
+2024,82,Santa Fe,19,Hurtos,18936,18934,,
+2024,82,Santa Fe,21_1,Extorsiones,95,96,,
+2024,82,Santa Fe,21_2,Secuestros extorsivos,4,6,,
+2024,82,Santa Fe,21_4,Estafas y defraudaciones asistidas virtualmente,1943,1945,,
+2024,82,Santa Fe,21_6,Acceso ilegal a sistemas informáticos y daños informáticos,43,47,,
+2024,82,Santa Fe,21_7,Otros delitos contra la propiedad,1209,1210,,
+2024,82,Santa Fe,22_2,Tenencia ilegal de armas de fuego,600,613,,
+2024,82,Santa Fe,22_7,Otros delitos contra la seguridad pública,503,504,,
+2024,82,Santa Fe,23,Delitos contra el orden público,60,62,,
+2024,82,Santa Fe,26,Delitos contra la administración pública,2709,2711,,
+2024,82,Santa Fe,27,Delitos contra la fe pública,175,185,,
+2024,82,Santa Fe,28_2,Comercialización y entrega de estupefacientes,971,1104,,
+2024,82,Santa Fe,28_6,Tenencia simple de estupefacientes,957,1208,,
+2024,82,Santa Fe,29_1,Ley de residuos peligrosos,5,6,,
+2024,82,Santa Fe,29_2,Ley de fauna,38,41,,
+2024,82,Santa Fe,29_5,Contrabando Simple,387,407,,
+2024,82,Santa Fe,29_8,Otros delitos previstos en leyes especiales,1297,1301,,
+2024,82,Santa Fe,32,Delitos contra el orden económico y financiero,8,54,,
+2024,82,Santa Fe,5,Lesiones dolosas,10525,10527,11277,11279
+2024,82,Santa Fe,7,Lesiones culposas por otros hechos,639,644,673,679
+2024,86,Santiago del Estero,13,Amenazas,6224,6225,,
+2024,86,Santiago del Estero,14_3,Otros delitos contra la libertad,267,266,270,269
+2024,86,Santiago del Estero,21_7,Otros delitos contra la propiedad,794,796,,
+2024,86,Santiago del Estero,28_2,Comercialización y entrega de estupefacientes,210,90,,
+2024,86,Santiago del Estero,28_6,Tenencia simple de estupefacientes,26,108,,
+2024,86,Santiago del Estero,28_7,Tenencia simple atenuada para uso personal de estupefacientes,13,11,,
+2024,86,Santiago del Estero,29_2,Ley de fauna,45,48,,
+2024,86,Santiago del Estero,29_5,Contrabando Simple,968,982,,
+2024,86,Santiago del Estero,32,Delitos contra el orden económico y financiero,9,12,,
+2024,90,Tucumán,11_4,Ciberdelitos sexuales vinculados a menores,75,77,75,77
+2024,90,Tucumán,14_1,Trata de personas simple,9,11,9,15
+2024,90,Tucumán,14_2,Trata de personas agravado,0,1,0,2
+2024,90,Tucumán,14_3,Otros delitos contra la libertad,420,368,420,368
+2024,90,Tucumán,19,Hurtos,10141,10140,,
+2024,90,Tucumán,21_2,Secuestros extorsivos,0,1,,
+2024,90,Tucumán,21_3,Estafas y defraudaciones (no incluye virtuales) y usura,1332,1333,,
+2024,90,Tucumán,21_7,Otros delitos contra la propiedad,973,975,,
+2024,90,Tucumán,26,Delitos contra la administración pública,1731,1732,,
+2024,90,Tucumán,27,Delitos contra la fe pública,2244,2243,,
+2024,90,Tucumán,28_2,Comercialización y entrega de estupefacientes,285,193,,
+2024,90,Tucumán,28_6,Tenencia simple de estupefacientes,1303,1467,,
+2024,90,Tucumán,28_9,Contrabando de estupefacientes,21,22,,
+2024,90,Tucumán,29_1,Ley de residuos peligrosos,2,3,,
+2024,90,Tucumán,29_2,Ley de fauna,279,280,,
+2024,90,Tucumán,29_5,Contrabando Simple,2382,2402,,
+2024,90,Tucumán,3,Muertes en accidentes viales,211,212,233,234
+2024,90,Tucumán,32,Delitos contra el orden económico y financiero,3,5,,
+2024,90,Tucumán,5,Lesiones dolosas,9905,9907,9929,9931
+2024,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",13,Amenazas,1068,1069,,
+2024,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",19,Hurtos,1211,1210,,
+2024,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",22_2,Tenencia ilegal de armas de fuego,2,3,,
+2024,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",26,Delitos contra la administración pública,10,11,,
+2024,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",28_2,Comercialización y entrega de estupefacientes,36,35,,
+2024,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",28_6,Tenencia simple de estupefacientes,5,27,,
+2024,94,"Tierra del Fuego, Antártida e Islas del Atlántico Sur",29_5,Contrabando Simple,23,25,,

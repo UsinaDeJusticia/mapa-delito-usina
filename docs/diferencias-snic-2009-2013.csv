@@ -1,0 +1,85 @@
+anio,codigo_snic,categoria,hechos_pais,suma_hechos_provincias,victimas_pais,suma_victimas_provincias
+2009,4,Homicidios culposos por otros hechos,937,672,990,707
+2009,6,Lesiones culposas en Accidentes Viales,99233,68266,115188,79675
+2009,7,Lesiones culposas por otros hechos,17621,14413,18167,14624
+2009,9,Delitos contra el honor,340,225,352,231
+2009,11,Otros delitos contra la integridad sexual,7615,6346,7893,6512
+2009,12,Delitos contra el estado civil,168,114,,
+2009,14,Otros delitos contra la libertad,9576,8501,9593,8514
+2009,24,Delitos contra la seguridad de la nación,41,31,,
+2009,25,Delitos contra los poderes públicos y el orden constitucional,164,120,,
+2009,29,Delitos previstos en otras leyes,29270,18775,,
+2009,30,Contravenciones,99126,59043,,
+2009,31,Suicidios (consumados),3069,2114,3087,2128
+2010,4,Homicidios culposos por otros hechos,706,387,754,408
+2010,6,Lesiones culposas en Accidentes Viales,95876,66177,112648,78439
+2010,7,Lesiones culposas por otros hechos,19499,14964,20244,15148
+2010,9,Delitos contra el honor,236,134,244,136
+2010,11,Otros delitos contra la integridad sexual,8039,6568,8468,6785
+2010,12,Delitos contra el estado civil,119,76,,
+2010,14,Otros delitos contra la libertad,10415,9319,10435,9330
+2010,24,Delitos contra la seguridad de la nación,33,24,,
+2010,25,Delitos contra los poderes públicos y el orden constitucional,157,121,,
+2010,29,Delitos previstos en otras leyes,29502,19011,,
+2010,30,Contravenciones,97594,62059,,
+2010,31,Suicidios (consumados),3068,2125,3093,2137
+2011,4,Homicidios culposos por otros hechos,938,564,1026,616
+2011,6,Lesiones culposas en Accidentes Viales,95111,66674,112757,79845
+2011,7,Lesiones culposas por otros hechos,24185,18323,25299,18657
+2011,9,Delitos contra el honor,312,223,319,225
+2011,11,Otros delitos contra la integridad sexual,8466,6789,9003,7015
+2011,12,Delitos contra el estado civil,88,56,,
+2011,14,Otros delitos contra la libertad,10910,9802,10928,9802
+2011,24,Delitos contra la seguridad de la nación,45,38,,
+2011,25,Delitos contra los poderes públicos y el orden constitucional,152,126,,
+2011,29,Delitos previstos en otras leyes,33725,23323,,
+2011,30,Contravenciones,91448,60460,,
+2011,31,Suicidios (consumados),3103,2220,3126,2220
+2012,2,Homicidios dolosos en grado de tentativa,1496,1489,1561,1554
+2012,3,Muertes en accidentes viales,3502,3371,4076,3846
+2012,4,Homicidios culposos por otros hechos,1111,667,1191,692
+2012,6,Lesiones culposas en Accidentes Viales,89736,58679,106256,70556
+2012,7,Lesiones culposas por otros hechos,26360,18787,27664,19229
+2012,8,Otros delitos contra las personas,35970,29656,30792,30289
+2012,9,Delitos contra el honor,442,245,433,248
+2012,10,Abusos sexuales con acceso carnal (violaciones),4314,4323,4430,4399
+2012,11,Otros delitos contra la integridad sexual,8506,6389,8873,6604
+2012,12,Delitos contra el estado civil,96,78,,
+2012,14,Otros delitos contra la libertad,10616,9146,10597,9146
+2012,19,Hurtos,273490,266320,,
+2012,20,Tentativas de hurto,6577,6408,,
+2012,21,Otros delitos contra la propiedad,95477,92875,,
+2012,22,Delitos contra la seguridad pública,25392,25366,,
+2012,23,Delitos contra el orden público,5001,4986,,
+2012,24,Delitos contra la seguridad de la nación,442,423,,
+2012,25,Delitos contra los poderes públicos y el orden constitucional,119,68,,
+2012,26,Delitos contra la administración pública,27595,26935,,
+2012,27,Delitos contra la fe pública,7706,7606,,
+2012,28,Ley 23.737 (estupefacientes),36179,36128,,
+2012,29,Delitos previstos en otras leyes,29655,19459,,
+2012,30,Contravenciones,109532,84276,,
+2012,31,Suicidios (consumados),3018,1949,3067,1951
+2013,2,Homicidios dolosos en grado de tentativa,1590,1578,1658,1646
+2013,3,Muertes en accidentes viales,3957,3624,4633,4208
+2013,4,Homicidios culposos por otros hechos,920,406,1009,438
+2013,6,Lesiones culposas en Accidentes Viales,85777,53400,102165,65088
+2013,7,Lesiones culposas por otros hechos,28235,18801,29929,19335
+2013,8,Otros delitos contra las personas,40909,16965,38746,17606
+2013,9,Delitos contra el honor,602,260,609,270
+2013,10,Abusos sexuales con acceso carnal (violaciones),4279,3984,4504,4184
+2013,11,Otros delitos contra la integridad sexual,9551,6584,10208,6879
+2013,12,Delitos contra el estado civil,112,101,,
+2013,14,Otros delitos contra la libertad,9586,8336,9689,8431
+2013,19,Hurtos,270312,248878,,
+2013,20,Tentativas de hurto,6201,5651,,
+2013,21,Otros delitos contra la propiedad,98100,91605,,
+2013,22,Delitos contra la seguridad pública,27212,27075,,
+2013,23,Delitos contra el orden público,6870,6856,,
+2013,24,Delitos contra la seguridad de la nación,88,71,,
+2013,25,Delitos contra los poderes públicos y el orden constitucional,192,156,,
+2013,26,Delitos contra la administración pública,30417,27977,,
+2013,27,Delitos contra la fe pública,7169,6794,,
+2013,28,Ley 23.737 (estupefacientes),35557,34991,,
+2013,29,Delitos previstos en otras leyes,34633,26821,,
+2013,30,Contravenciones,103947,101788,,
+2013,31,Suicidios (consumados),2998,1741,3060,1756

@@ -30,6 +30,7 @@ import { esNoDoloso } from '@/lib/mapa/gravedad-hecho'
 
 import { useGeolocalizacion } from './hooks/useGeolocalizacion'
 import { precargarGeoJSON } from './hooks/useGeoJSON'
+import { ULTIMO_ANIO } from '@/lib/mapa/estadisticas-oficiales'
 import { useMapaData } from '@/hooks/useMapaData'
 import { agregarMetrica, formatearAgregado, detalleParcial, SIN_DATO } from '@/lib/mapa/metricas'
 import dynamic from 'next/dynamic'
@@ -125,25 +126,30 @@ function BotonRecentrar({
 
 // ─── Componente principal ────────────────────────────────
 export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoProp }: MapaDelitoProps) {
-  const [anioSeleccionado, setAnioSeleccionado] = useState(anioProp ?? 2024)
+  const [anioSeleccionado, setAnioSeleccionado] = useState(anioProp ?? ULTIMO_ANIO)
   const [provinciaSeleccionada, setProvinciaSeleccionada] = useState<ProvinciaData | null>(null)
   // const [departamentoSeleccionado, setDepartamentoSeleccionado] = useState<string | null>(null) // Fase 2
   const [tipoDelitoId, setTipoDelitoId] = useState<string | undefined>(tipoDelitoProp)
   const [fuenteSeleccionada, setFuenteSeleccionada] = useState<'snic' | 'sat'>('snic')
   const [filtrosSAT, setFiltrosSAT] = useState<FiltrosActivos>({})
 
-  const { provincias: datos, aniosDisponibles, loading } = useMapaData(
+  const { provincias: datos, aniosDisponibles, loading, error } = useMapaData(
     anioSeleccionado,
     fuenteSeleccionada,
     fuenteSeleccionada === 'snic' ? tipoDelitoId : undefined,
     fuenteSeleccionada === 'sat' ? filtrosSAT : undefined
   )
-  const error: string | null = null
+
   const [provinciaHover, setProvinciaHover] = useState<string | null>(null)
   const [controlesExpandidos, setControlesExpandidos] = useState(false)
   const [hechosMedias, setHechosMedias] = useState<HechoMedio[]>([])
   const [mostrarMedias, setMostrarMedias] = useState(true)
   const [mostrarH3, setMostrarH3] = useState(false)
+  useEffect(() => { setFiltrosSAT({}) }, [anioSeleccionado])
+  useEffect(() => {
+    setProvinciaSeleccionada(null)
+    setMostrarH3(false)
+  }, [anioSeleccionado, fuenteSeleccionada, tipoDelitoId, filtrosSAT])
   const mapRef = useRef<google.maps.Map | null>(null)
   const flyTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
 
@@ -168,13 +174,14 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
       .catch(() => {})
   }, [])
 
-  // Datos cargados por useMapaData (DuckDB-WASM con fallback a API)
+  // Datos cargados por useMapaData (Parquet local con respaldo de la API)
 
   // ─── Handlers ────────────────────────────────────────
   const handleFuenteChange = useCallback((fuente: 'snic' | 'sat') => {
     setFuenteSeleccionada(fuente)
     setProvinciaSeleccionada(null)
     if (fuente === 'sat') {
+      setAnioSeleccionado(actual => Math.max(2017, actual))
       setTipoDelitoId(undefined)
     }
     // Limpiar filtros SAT al cambiar fuente
@@ -262,8 +269,11 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
   // faltantes como cero daría una cifra más baja que la real presentada como
   // definitiva.
   const victimasNacional = agregarMetrica(datos.map(d => d.totalVictimas))
-  const victimasTexto = formatearAgregado(victimasNacional)
-  const victimasAclaracion = detalleParcial(victimasNacional, 'provincias')
+  const todasLasCategorias = fuenteSeleccionada === 'snic' && !tipoDelitoId
+  const victimasTexto = todasLasCategorias && victimasNacional.valor !== null && victimasNacional.sinDato === 0
+    ? formatearAgregado(victimasNacional) + ' (parcial)'
+    : formatearAgregado(victimasNacional)
+  const victimasAclaracion = todasLasCategorias ? 'Algunas categorías solo informan hechos.' : detalleParcial(victimasNacional, 'provincias')
 
   // Siempre arranca en vista nacional — geo mueve el mapa cuando llega
   const centroInicial = ARGENTINA_CENTER
@@ -392,7 +402,7 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
 
             {/* Selector delito (SNIC) */}
             {fuenteSeleccionada === 'snic' && (
-              <SelectorDelito
+              <SelectorDelito anio={anioSeleccionado}
                 value={tipoDelitoId}
                 onChange={setTipoDelitoId}
               />
@@ -400,7 +410,7 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
 
             {/* Filtros SAT — dentro del panel expandible para evitar overlap */}
             {fuenteSeleccionada === 'sat' && (
-              <FiltrosSAT
+              <FiltrosSAT key={anioSeleccionado} anio={anioSeleccionado}
                 filtros={filtrosSAT}
                 onChange={setFiltrosSAT}
                 visible={true}
@@ -412,7 +422,7 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
         {/* ── Fila 2 desktop: selector + filtros + slider + stats ── */}
         <div className="hidden sm:flex flex-row flex-wrap items-center gap-2 sm:gap-3">
           {fuenteSeleccionada === 'snic' && (
-            <SelectorDelito
+            <SelectorDelito anio={anioSeleccionado}
               value={tipoDelitoId}
               onChange={setTipoDelitoId}
             />
@@ -420,7 +430,7 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
 
           {/* Filtros SAT en línea para desktop */}
           {fuenteSeleccionada === 'sat' && (
-            <FiltrosSAT
+            <FiltrosSAT key={anioSeleccionado} anio={anioSeleccionado}
               filtros={filtrosSAT}
               onChange={setFiltrosSAT}
               visible={true}
@@ -564,7 +574,7 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
       </div>
 
       {/* ─── Panel estadísticas ─────────────────────────── */}
-      {provinciaSeleccionada && (
+      {!loading && !error && provinciaSeleccionada && (
         <PanelEstadisticas
           provincia={provinciaSeleccionada}
           anio={anioSeleccionado}
@@ -641,7 +651,18 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
           </div>
         )}
 
-        {fuenteSeleccionada === 'sat' && (
+        {fuenteSeleccionada === 'snic' && anioSeleccionado >= 2009 && anioSeleccionado <= 2013 && (
+          <p className="mt-2 text-xs text-amber-900">
+            Suma provincial. Algunas categorías difieren del archivo nacional.{' '}
+            <a href="/metodologia" className="underline">Ver detalle</a>
+          </p>
+        )}
+        {fuenteSeleccionada === 'sat' && anioSeleccionado >= 2022 && anioSeleccionado <= 2024 && (
+          <p className="mt-2 text-xs text-amber-900">
+            SAT histórico en revisión. Para comparar años, usá el SNIC rectificado.
+          </p>
+        )}
+        {fuenteSeleccionada === 'sat' && !Object.values(filtrosSAT).some(Boolean) && (
           <div className="mt-2 sm:mt-3 pt-1.5 sm:pt-2 border-t border-gray-100">
             <button
               onClick={() => setMostrarH3(v => !v)}
@@ -653,7 +674,7 @@ export default function MapaDelito({ anio: anioProp, tipoDelitoId: tipoDelitoPro
                   <polygon points="6,0 11,3 11,9 6,12 1,9 1,3" fill={mostrarH3 ? '#1E427C' : 'none'} stroke="#1E427C" strokeWidth="1" opacity={mostrarH3 ? '0.6' : '0.4'} />
                 </svg>
               </div>
-              <span>Densidad H3</span>
+              <span>Densidad H3{anioSeleccionado === 2025 && ' · 1.319 de 1.613 hechos'}</span>
               <span className="ml-auto text-gray-300">{mostrarH3 ? '●' : '○'}</span>
             </button>
           </div>

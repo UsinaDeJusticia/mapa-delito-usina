@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getTendencias } from '@/lib/mapa/queries'
+import { getTendencias } from '@/lib/mapa/corte-oficial'
 import { CACHE_SNIC } from '@/lib/mapa/cache-headers'
 
 export async function GET(request: NextRequest) {

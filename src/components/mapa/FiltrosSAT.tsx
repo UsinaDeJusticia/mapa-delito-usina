@@ -23,6 +23,7 @@ export interface FiltrosActivos {
 }
 
 interface FiltrosSATProps {
+  anio: number
   filtros: FiltrosActivos
   onChange: (filtros: FiltrosActivos) => void
   visible: boolean
@@ -124,7 +125,7 @@ function ChipFiltro({
 }
 
 // ─── Barra de filtros SAT ────────────────────────────────
-export function FiltrosSAT({ filtros, onChange, visible }: FiltrosSATProps) {
+export function FiltrosSAT({ anio, filtros, onChange, visible }: FiltrosSATProps) {
   const [opciones, setOpciones] = useState<OpcionesSAT | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -135,7 +136,7 @@ export function FiltrosSAT({ filtros, onChange, visible }: FiltrosSATProps) {
     async function fetchOpciones() {
       setLoading(true)
       try {
-        const res = await fetch('/api/mapa/sat-opciones')
+        const res = await fetch('/api/mapa/sat-opciones?anio=' + anio)
         if (res.ok) {
           const data = await res.json()
           setOpciones(data)
@@ -147,7 +148,7 @@ export function FiltrosSAT({ filtros, onChange, visible }: FiltrosSATProps) {
       }
     }
     fetchOpciones()
-  }, [visible, opciones])
+  }, [anio, visible, opciones])
 
   if (!visible) return null
 
@@ -176,7 +177,7 @@ export function FiltrosSAT({ filtros, onChange, visible }: FiltrosSATProps) {
     <div className="w-full transition-all duration-300">
       <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg px-3 py-2 flex flex-wrap items-center gap-2">
         <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mr-1">
-          Filtros
+          Filtros · víctimas de {anio}
         </span>
 
         <ChipFiltro

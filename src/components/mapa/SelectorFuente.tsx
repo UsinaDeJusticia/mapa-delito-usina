@@ -15,7 +15,7 @@ export function SelectorFuente({ value, onChange }: SelectorFuenteProps) {
             ? 'bg-[#1E427C] text-white'
             : 'text-gray-500 hover:text-[#1E427C] hover:bg-gray-50'
         }`}
-        title="Sistema Nacional de Información Criminal — Todos los delitos, 2000-2024"
+        title="Sistema Nacional de Información Criminal — Todos los delitos, 2000–2025"
       >
         SNIC
       </button>
@@ -26,7 +26,7 @@ export function SelectorFuente({ value, onChange }: SelectorFuenteProps) {
             ? 'bg-[#1E427C] text-white'
             : 'text-gray-500 hover:text-[#1E427C] hover:bg-gray-50'
         }`}
-        title="Sistema de Alerta Temprana — Homicidios dolosos, 2017-2024"
+        title="Sistema de Alerta Temprana — Homicidios dolosos, 2017–2025"
       >
         SAT
       </button>

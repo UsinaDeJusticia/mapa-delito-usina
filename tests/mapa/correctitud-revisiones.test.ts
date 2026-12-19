@@ -107,24 +107,12 @@ describe('sat-opciones solo cuenta fuentes oficiales', () => {
   const src = leer('src/app/api/mapa/sat-opciones/route.ts')
   const codigo = sinComentarios(src)
 
-  test('las cinco consultas filtran por f.tipo = OFICIAL', () => {
-    const filtros = codigo.split(/f\.tipo\s*=\s*'OFICIAL'/).length - 1
-    assert.equal(filtros, 5, `esperaba 5 filtros, encontré ${filtros}`)
-  })
-
-  test('cada consulta hace el JOIN que ese filtro necesita', () => {
-    const joins = codigo.split(/JOIN fuentes f ON hd\.fuente_id = f\.id/).length - 1
-    assert.equal(joins, 5, `esperaba 5 JOIN a fuentes, encontré ${joins}`)
-  })
-
-  test('ninguna consulta quedó con es_agregado = false a secas', () => {
-    const agregado = codigo.split(/es_agregado\s*=\s*false/).length - 1
-    const oficial = codigo.split(/f\.tipo\s*=\s*'OFICIAL'/).length - 1
-    assert.ok(
-      oficial >= agregado,
-      `${agregado} usos de es_agregado = false pero solo ${oficial} filtros de fuente: ` +
-        'los dos son necesarios y distintos'
-    )
+  test('las opciones salen exclusivamente del corte oficial, sin casos de prensa', () => {
+    assert.match(codigo, /opcionesSAT\(anio\)/)
+    assert.doesNotMatch(codigo, /prisma|hechos_delictivos|hechos-medios/)
+    const datos = sinComentarios(leer('src/lib/mapa/lector-corte.ts'))
+    assert.match(datos, /archivo<FilaSAT>\('hechos_sat'\)/)
+    assert.doesNotMatch(datos, /prisma|hechos_delictivos|hechos-medios/)
   })
 })
 

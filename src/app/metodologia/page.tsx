@@ -87,13 +87,13 @@ export default function MetodologiaPage() {
             <FuenteCard
               nombre="SNIC"
               organismo="Sistema Nacional de Información Criminal — Ministerio de Seguridad de la Nación"
-              descripcion="Datos anuales 2000–2024, desagregados a nivel departamental. Cobertura nacional completa. Incluye todos los tipos de delito del catálogo oficial."
+              descripcion="Serie anual 2000–2025 para las 24 jurisdicciones. La disponibilidad de cada categoría varía según el año."
               estado="Oficial"
             />
             <FuenteCard
               nombre="SAT"
               organismo="Sistema de Alerta Temprana — Ministerio de Seguridad de la Nación"
-              descripcion="Homicidios dolosos con microdatos individuales. Incluye variables de sexo, edad, modalidad del hecho, arma utilizada y vínculo víctima-victimario."
+              descripcion="Homicidios dolosos de 2017 a 2025 con datos por víctima. Incluye variables de sexo, edad, modalidad del hecho, arma utilizada y vínculo víctima-victimario."
               estado="Oficial"
             />
             <FuenteCard
@@ -105,52 +105,36 @@ export default function MetodologiaPage() {
           </div>
         </Seccion>
 
-        {/* Cómo se cuentan los femicidios */}
-        <Seccion titulo="Cómo se cuentan los femicidios">
-          <div className="space-y-3 text-xs text-gray-600">
+        <Seccion titulo="Cómo comparar las cifras">
+          <div className="space-y-3 text-sm text-gray-700">
             <p>
-              Los femicidios y transfemicidios se cuentan <strong>como categoría propia</strong> en
-              este mapa. Un femicidio es jurídicamente un homicidio doloso, pero visibilizarlo
-              como tal es parte de la misión de Usina de Justicia, así que se muestra separado y
-              no diluido dentro del total.
+              En 2025, el SNIC y el SAT registraron <strong>1.613 hechos de homicidio doloso y
+              1.676 víctimas</strong>. Son dos formas de consultar los mismos hechos. No sumes ambas
+              fuentes ni agregues los femicidios ya incluidos en el total de homicidios dolosos.
             </p>
-
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <p className="text-xs font-semibold text-amber-900 mb-2">
-                Importante para leer las cifras
-              </p>
-              <p className="text-xs text-amber-900">
-                Como los femicidios se cuentan aparte, el número que el mapa muestra bajo
-                <strong> &ldquo;homicidios dolosos&rdquo;</strong> no los incluye. Si compara ese
-                número con el de un año anterior a esta separación, va a parecer que los
-                homicidios dolosos bajaron: <strong>no bajaron</strong>, se separaron en dos
-                categorías. Para obtener la cifra comparable con las estadísticas oficiales del
-                Ministerio de Seguridad hay que <strong>sumar homicidios dolosos más
-                femicidios</strong>.
-              </p>
-            </div>
-
             <p>
-              En la base de datos cada caso conserva su código del catálogo oficial —los
-              femicidios quedan registrados como homicidios dolosos, código 1— y la condición de
-              femicidio se guarda en un campo separado. Por eso el dato oficial nunca se pierde y
-              la cifra comparable siempre se puede reconstruir.
+              Usá el <strong>SNIC</strong> para comparar años. La serie incorpora las revisiones del{' '}
+              <a className="underline" href="https://cloud-snic.minseg.gob.ar/Informes/SNIC/Informe_SNIC_Nacional_2025.pdf">
+                informe nacional 2025
+              </a>. El total general incluye contravenciones y suicidios. La suma de víctimas es
+              parcial porque algunas categorías solo informan hechos.
             </p>
-
             <p>
-              El criterio para marcar un caso como femicidio es que la muerte de una mujer o de
-              una persona travesti o trans ocurra en un contexto de violencia de género: pareja o
-              expareja, violencia familiar, violencia sexual, o que la fuente lo nombre
-              explícitamente como femicidio, transfemicidio o crimen de odio por identidad de
-              género. <strong>No se infiere del sexo de la víctima</strong>: una mujer víctima de
-              un robo violento no se cuenta automáticamente como femicidio.
+              Entre 2009 y 2013, la suma de las jurisdicciones que muestra el mapa difiere del
+              archivo nacional en algunas categorías. Los homicidios dolosos coinciden. En 2016
+              solo cuatro provincias desglosaron el código 29. Para el total usamos el código
+              general sin agregar sus subcategorías.
             </p>
-
-            <p className="text-gray-500">
-              Los casos provenientes de la fuente oficial SAT usan el criterio del propio
-              organismo. Los del monitoreo periodístico son clasificados automáticamente y
-              revisados por el equipo de Usina, y mantienen el estado PRELIMINAR hasta esa
-              revisión.
+            <p>
+              El <strong>SAT</strong> permite filtrar por características de las víctimas y los hechos.
+              Un hecho con varias víctimas se cuenta una sola vez en 2025. Los filtros muestran
+              cantidades de víctimas. Para 2022–2024 mantenemos la versión histórica en revisión.
+              En 2024 muestra 1.802 víctimas, mientras que el SNIC rectificado registra 1.805 y
+              el archivo individual disponible contiene 1.888.
+            </p>
+            <p>
+              La capa de densidad H3 de 2025 agrupa 1.319 hechos en celdas. Los otros 294 carecen
+              de ubicación suficiente para esta capa y se incluyen en los totales provinciales.
             </p>
           </div>
         </Seccion>

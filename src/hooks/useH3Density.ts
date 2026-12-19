@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { latLngToCell } from 'h3-js'
-import { useDuckDB } from './useDuckDB'
+import { corte } from '@/lib/mapa/corte-navegador'
 import { numeroONull, sumarConDato } from '@/lib/mapa/metricas'
 
 export interface H3Cell {
@@ -35,15 +35,14 @@ export function useH3Density(
   resolution: number,
   enabled: boolean
 ): H3DensityResult {
-  const duckState = useDuckDB()
-  const duckConn = duckState.status === 'ready' ? duckState.conn : null
   const [cells, setCells] = useState<H3Cell[]>([])
   const [loading, setLoading] = useState(false)
   const [maxCount, setMaxCount] = useState(0)
   const cacheRef = useRef<Map<string, H3Cell[]>>(new Map())
 
-  const compute = useCallback(async () => {
-    if (!enabled || !duckConn || anio === null) {
+  const compute = useCallback(async (signal: AbortSignal) => {
+    setLoading(false)
+    if (!enabled || anio === null) {
       setCells([])
       setMaxCount(0)
       return
@@ -59,19 +58,9 @@ export function useH3Density(
 
     setLoading(true)
     try {
-      const result = await duckConn.query(`
-        SELECT latitud, longitud, cantidad_victimas
-        FROM read_parquet('/data/hechos_sat.parquet')
-        WHERE anio = ${anio}
-          AND latitud IS NOT NULL
-          AND longitud IS NOT NULL
-      `)
-
-      const rows = result.toArray() as Array<{
-        latitud: number
-        longitud: number
-        cantidad_victimas: number | null
-      }>
+      const rows = (await corte.micro()).filter(r =>
+        r.anio === anio && r.latitud !== null && r.longitud !== null)
+      if (signal.aborted) return
 
       // Antes esto era `Number(row.cantidad_victimas) || 1`: un hecho sin conteo
       // de víctimas contaba como 1, y el globo de la celda mostraba esa cifra
@@ -116,16 +105,19 @@ export function useH3Density(
       setCells(computed)
       setMaxCount(max)
     } catch (err) {
+      if (signal.aborted) return
       console.error('H3 density computation failed:', err)
       setCells([])
       setMaxCount(0)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
-  }, [duckConn, anio, resolution, enabled])
+  }, [anio, resolution, enabled])
 
   useEffect(() => {
-    compute()
+    const controller = new AbortController()
+    compute(controller.signal)
+    return () => controller.abort()
   }, [compute])
 
   return { cells, loading, maxCount }

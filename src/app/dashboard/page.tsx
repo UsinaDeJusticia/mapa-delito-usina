@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { ULTIMO_ANIO } from '@/lib/mapa/estadisticas-oficiales'
 import dynamic from 'next/dynamic'
 
 const MapaDelito = dynamic(
@@ -18,25 +19,27 @@ const MapaDelito = dynamic(
 interface TipoDelito {
   id: string
   nombre: string
-  codigoSnic: number
+  codigoSnic: string
 }
 
 export default function Dashboard() {
   const [tiposDelito, setTiposDelito] = useState<TipoDelito[]>([])
-  const [anio, setAnio] = useState(2024)
+  const [anio, setAnio] = useState(ULTIMO_ANIO)
   const [tipoDelitoId, setTipoDelitoId] = useState<string>('')
 
   useEffect(() => {
-    fetch('/api/mapa/tipos-delito')
+    const abort = new AbortController()
+    fetch('/api/mapa/tipos-delito?anio=' + anio, { signal: abort.signal })
       .then(res => res.json())
       .then(data => {
         setTiposDelito(data.tipos || [])
         if (data.tipos?.length > 0) {
-          setTipoDelitoId(data.tipos[0].id)
+          setTipoDelitoId(prev => data.tipos.some((t: TipoDelito) => t.id === prev) ? prev : data.tipos[0].id)
         }
       })
-      .catch(err => console.error('Error fetching tipos:', err))
-  }, [])
+      .catch(err => { if (!abort.signal.aborted) console.error('Error fetching tipos:', err) })
+    return () => abort.abort()
+  }, [anio])
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -53,6 +56,7 @@ export default function Dashboard() {
               onChange={(e) => setAnio(Number(e.target.value))}
               className="border border-gray-300 rounded px-3 py-2"
             >
+              <option value={ULTIMO_ANIO}>{ULTIMO_ANIO}</option>
               <option value={2024}>2024</option>
               <option value={2023}>2023</option>
               <option value={2022}>2022</option>
@@ -79,7 +83,7 @@ export default function Dashboard() {
 
         <div className="h-[600px] bg-white rounded-lg shadow-md overflow-hidden">
           {tipoDelitoId && (
-            <MapaDelito anio={anio} tipoDelitoId={tipoDelitoId} />
+            <MapaDelito key={anio + tipoDelitoId} anio={anio} tipoDelitoId={tipoDelitoId} />
           )}
         </div>
       </main>

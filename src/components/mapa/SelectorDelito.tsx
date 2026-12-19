@@ -4,13 +4,14 @@ import { useState, useEffect, useRef } from 'react'
 
 interface TipoDelito {
   id: string
-  codigoSnic: number
+  codigoSnic: string
   nombre: string
   categoria: string
 }
 
 // Nombres legibles para categorías
 const CATEGORIAS: Record<string, string> = {
+  VIAL: 'Siniestros viales',
   CONTRA_PERSONAS: 'Contra las personas',
   CONTRA_PROPIEDAD: 'Contra la propiedad',
   CONTRA_LIBERTAD: 'Contra la libertad',
@@ -20,9 +21,11 @@ const CATEGORIAS: Record<string, string> = {
 }
 
 export function SelectorDelito({
+  anio,
   value,
   onChange,
 }: {
+  anio: number
   value: string | undefined
   onChange: (id: string | undefined) => void
 }) {
@@ -31,11 +34,17 @@ export function SelectorDelito({
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetch('/api/mapa/tipos-delito')
+    const abort = new AbortController()
+    fetch('/api/mapa/tipos-delito?anio=' + anio, { signal: abort.signal })
       .then(res => res.json())
-      .then(data => setTipos(data.tipos || []))
-      .catch(console.error)
-  }, [])
+      .then(data => {
+        if (abort.signal.aborted || !data.tipos) return
+        setTipos(data.tipos)
+        if (value && !data.tipos.some((t: TipoDelito) => t.id === value)) onChange(undefined)
+      })
+      .catch(err => { if (!abort.signal.aborted) console.error(err) })
+    return () => abort.abort()
+  }, [anio, value, onChange])
 
   // Cerrar al clickear fuera
   useEffect(() => {
