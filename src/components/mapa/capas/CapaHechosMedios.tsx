@@ -85,8 +85,8 @@ export function CapaHechosMedios({ hechos, visible }: Props) {
           anchor: new google.maps.Point(10, 26),
         },
         title: hecho.titulo ?? 'Hecho sin título',
-        // Los no dolosos quedan debajo: no tapan a los homicidios.
-        zIndex: noDoloso ? 50 : esVerificado ? 200 : 100,
+        // Los no dolosos quedan debajo y los femicidios arriba, para que no los tape otro pin.
+        zIndex: noDoloso ? 50 : hecho.femicidio ? 300 : esVerificado ? 200 : 100,
         optimized: false,
       })
 
