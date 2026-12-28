@@ -568,6 +568,15 @@ async function scrapearMedio(
       return { noticias, duplicadasTempranas, resultado }
     }
 
+    // Una página de bloqueo también da snapshot: si no se distingue, el medio
+    // figura como "sin noticias" y nadie se entera de que dejó de leerse.
+    const titulares = snapshot.match(/link "[^"]{25,}"/g)?.length ?? 0
+    if (titulares < MINIMO_ENLACES) {
+      resultado.problema = `no se pudo abrir la sección (${titulares} titulares: bloqueo o página vacía)`
+      log('⚠️', `${medio.nombre}: ${resultado.problema}`)
+      return { noticias, duplicadasTempranas, resultado }
+    }
+
     // La URL real del listado (después de redirecciones), para resolver hrefs
     // relativos y para reconocer si un click nos dejó en la misma página.
     const urlListado = ab(comandos.getUrl(), 5000) || urlTarget
