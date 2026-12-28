@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { contenidoHechoMedio } from '@/lib/mapa/infowindow-dom'
 import { esNoDoloso } from '@/lib/mapa/gravedad-hecho'
+import { separarPuntos } from '@/lib/mapa/separar-puntos'
 import { useMap } from '@vis.gl/react-google-maps'
 
 export interface HechoMedio {
@@ -19,16 +20,23 @@ export interface HechoMedio {
   tipo_delito: string | null
   /** Código SNIC del tipo de delito (3 y 4 = no dolosos, ver gravedad-hecho.ts). */
   codigo_snic?: string | null
+  femicidio?: boolean
+  /** true = no se encontró la localidad y el pin está en el centro de la provincia. */
+  ubicacion_aproximada?: boolean
 }
 
 const COLOR_VERIFICADO = '#C0392B'
 const COLOR_PRELIMINAR = '#E67E22'
 /** Muertes no dolosas (culposas y viales): gris secundario de la paleta de Usina. */
 export const COLOR_NO_DOLOSO = '#A7A8AC'
+/** Femicidios: azul primario de Usina. */
+export const COLOR_FEMICIDIO = '#1E427C'
 
-function crearPinSVG(confianza: string, noDoloso: boolean): string {
+function crearPinSVG(confianza: string, noDoloso: boolean, femicidio: boolean): string {
   const esVerificado = confianza === 'VERIFICADO'
-  const color = noDoloso ? COLOR_NO_DOLOSO : esVerificado ? COLOR_VERIFICADO : COLOR_PRELIMINAR
+  const color = noDoloso
+    ? COLOR_NO_DOLOSO
+    : femicidio ? COLOR_FEMICIDIO : esVerificado ? COLOR_VERIFICADO : COLOR_PRELIMINAR
   const opacity = esVerificado ? '1' : '0.75'
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="26" viewBox="0 0 20 26">
@@ -63,10 +71,10 @@ export function CapaHechosMedios({ hechos, visible }: Props) {
     const infoWindow = new google.maps.InfoWindow()
     infoWindowRef.current = infoWindow
 
-    hechos.forEach(hecho => {
+    separarPuntos(hechos).forEach(hecho => {
       const esVerificado = hecho.confianza === 'VERIFICADO'
       const noDoloso = esNoDoloso(hecho.codigo_snic)
-      const iconUrl = crearPinSVG(hecho.confianza, noDoloso)
+      const iconUrl = crearPinSVG(hecho.confianza, noDoloso, hecho.femicidio === true)
 
       const marker = new google.maps.Marker({
         position: { lat: hecho.latitud, lng: hecho.longitud },
@@ -103,6 +111,8 @@ export function CapaHechosMedios({ hechos, visible }: Props) {
             fecha,
             esVerificado,
             noDoloso,
+            femicidio: hecho.femicidio,
+            ubicacionAproximada: hecho.ubicacion_aproximada,
           })
         )
         infoWindow.open(map, marker)

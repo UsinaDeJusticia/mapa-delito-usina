@@ -19,4 +19,6 @@ export const MAX_TOKENS_LLM = {
   extraccion: 12_000,
   /** Deduplicación: ¿hecho nuevo o cobertura de uno existente? */
   deduplicacion: 6_000,
+  /** Clasificación de un caso ya cargado (clasificador.ts). */
+  clasificacion: 8_000,
 } as const

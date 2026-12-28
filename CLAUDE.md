@@ -141,6 +141,7 @@ mapa-delito-usina/
 │   │   ├── scrapear-medios.ts           # Pipeline de scraping (13 medios activos; alcance por argumentos)
 │   │   ├── agente-local.ts              # Agente que ejecuta corridas en la PC del equipo (npm run agente)
 │   │   ├── cargar-env.ts                # Carga .env/.env.local antes que cualquier otro módulo
+│   │   ├── clasificar-casos.ts          # Reubica y clasifica los casos ya cargados (npm run pipeline:clasificar)
 │   │   ├── verificar-medios.ts          # Health-check de las URLs de los medios
 │   │   └── probar-feeds.ts              # Probe de feeds RSS/sitemap
 │   └── sql/
@@ -252,6 +253,19 @@ PIPELINE_NUBE_TOKEN          # Token compartido con el Worker (secret DESPERTAR_
 5. `deduplicador.ts` decide si es un hecho nuevo o cobertura de uno existente
 6. Si es nuevo → inserta `HechoDelictivo` con `confianza = 'PRELIMINAR'`
 7. Si es cobertura existente → agrega `CoberturaMediatica`; con 3+ coberturas de 2+ medios, sin revisión humana, sin `requiere_revision` y fuera del código 0, promueve a `VERIFICADO`
+8. Al final, `mantenerCasos` (`src/lib/pipeline/mantenimiento.ts`) reubica los casos que quedaron en el centro de su provincia y clasifica los que ninguna persona revisó
+
+### Clasificación automática (`src/lib/pipeline/clasificador.ts`)
+Nadie tiene que entrar al panel para que un caso quede clasificado. La revisión humana es opcional y **siempre manda**: un caso con `clasificacion_humana` no se vuelve a tocar.
+- Dos modelos distintos (el de la corrida y el `preciso`) leen las notas por separado. `decidir()` aplica reglas fijas: cada lectura tiene que citar una frase de las notas (75 % textual o más) y tener 80 o más de confianza.
+- Femicidio exige que las dos lecturas digan femicidio y que al menos una confirme que la víctima es mujer o trans. Si solo una lo dice, el caso queda en duda. Una nota sobre "11 femicidios" (balance de varios casos) también queda en duda.
+- Si coinciden en que fue homicidio pero no en el motivo, queda como `homicidio_doloso`.
+- Resultados: homicidio → `VERIFICADO` y visible; `no_es_homicidio` → sale del mapa; tentativa → código 2; `en_duda` → no cambia nada. Se vuelve a leer cuando el caso recibe otra nota.
+- Cada decisión es una fila de `revisiones_pipeline` con `clasificacion_llm`, `confianza_llm`, el motivo en `notas` y `clasificacion_humana` en NULL. **Toda consulta que cuente revisiones humanas debe filtrar `clasificacion_humana IS NOT NULL`.** El few-shot usa solo humanas.
+- Tope por corrida: 40 casos o 25 minutos. A mano: `npm run pipeline:clasificar -- --dry-run --max=20`.
+
+### Ubicación (`src/lib/pipeline/georreferenciar.ts`)
+Busca en Georef la localidad, después el departamento y después el asentamiento. Si la nota dice "Villa Elisa (La Plata)", La Plata decide entre homónimos. Sin coincidencia clara, el caso va al centro de la provincia (`fuente_ubicacion = 'georef:provincia'`) y el mapa avisa "Ubicación aproximada". Los pines que comparten punto se separan solo al dibujarlos (`src/lib/mapa/separar-puntos.ts`); la base guarda la coordenada original.
 
 **Código de salida**: 0 si la corrida es confiable (aunque no encuentre nada), 1 si no (proveedor caído, corrida abortada por `salud-llm`, el browser no abrió ningún medio). Del 7 al 24/9/2026 el script salía siempre con 0 y el workflow quedó en verde 18 días sin una llamada exitosa: no volver a tragarse fallas sistémicas.
 
@@ -313,7 +327,7 @@ Control del pipeline:
 - **Historial**: programadas, del panel, de Actions y de consola, con el motivo de cada falla
 
 ### `revisiones_pipeline` (tabla, fuera de Prisma)
-Historial completo de revisiones humanas. Permite múltiples filas por `hecho_id` (correcciones sucesivas). Ver `scripts/sql/create-revisiones-pipeline.sql`.
+Historial de revisiones humanas (`clasificacion_humana`) y automáticas (`clasificacion_llm`, sin humana). Permite múltiples filas por `hecho_id` (correcciones sucesivas). Ver `scripts/sql/create-revisiones-pipeline.sql`.
 
 ---
 

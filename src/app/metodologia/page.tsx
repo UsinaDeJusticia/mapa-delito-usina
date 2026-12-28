@@ -99,7 +99,7 @@ export default function MetodologiaPage() {
             <FuenteCard
               nombre="Medios periodísticos"
               organismo="Pipeline automatizado — +65 medios de las 24 provincias argentinas"
-              descripcion="Extracción automática de noticias sobre homicidios mediante IA (DeepSeek/Claude). Estado PRELIMINAR: procesado automáticamente, no verificado editorialmente por Usina. Actualización: diaria."
+              descripcion="Extracción automática de noticias sobre homicidios mediante IA (DeepSeek/Claude). VERIFICADO: lo publicaron varios medios, dos modelos de IA lo clasificaron igual por separado o lo revisó una persona de Usina. PRELIMINAR: todavía no se pudo confirmar. Actualización: diaria."
               estado="Preliminar"
             />
           </div>
@@ -148,9 +148,10 @@ export default function MetodologiaPage() {
 
             <p className="text-gray-500">
               Los casos provenientes de la fuente oficial SAT usan el criterio del propio
-              organismo. Los del monitoreo periodístico son clasificados automáticamente y
-              revisados por el equipo de Usina, y mantienen el estado PRELIMINAR hasta esa
-              revisión.
+              organismo. Los del monitoreo periodístico los clasifican dos modelos de
+              inteligencia artificial por separado: un caso se marca como femicidio solo si los dos
+              coinciden y citan la frase de la nota que lo respalda. Si no coinciden, queda como
+              PRELIMINAR. El equipo de Usina puede corregir cualquier caso, y su decisión prevalece.
             </p>
           </div>
         </Seccion>
@@ -181,7 +182,7 @@ export default function MetodologiaPage() {
         <Seccion titulo="Limitaciones y advertencias">
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
             <p className="text-xs text-amber-800">
-              ⚠️ Los datos <strong>PRELIMINAR</strong> son generados automáticamente por IA y pueden contener errores de clasificación o georreferenciación. Usina los revisa periódicamente.
+              ⚠️ Los datos <strong>PRELIMINAR</strong> son generados automáticamente por IA y pueden contener errores de clasificación o georreferenciación. La clasificación se repite cuando aparece una nota nueva, y Usina puede corregirla en cualquier momento.
             </p>
             <p className="text-xs text-amber-800">
               ⚠️ Los datos <strong>SNIC</strong> tienen un rezago de 1–2 años respecto del año en curso.

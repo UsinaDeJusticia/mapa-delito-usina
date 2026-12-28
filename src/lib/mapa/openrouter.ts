@@ -83,6 +83,8 @@ async function getFewShotEjemplos() {
         ORDER BY created_at DESC
         LIMIT 1
       ) cm ON true
+      -- Solo decisiones de personas: el modelo no aprende de sus propias respuestas.
+      WHERE rp.clasificacion_humana IS NOT NULL
       ORDER BY hd.id, rp.revisado_at DESC
     ) ultimas
     ORDER BY usar_como_ejemplo DESC, revisado_at DESC

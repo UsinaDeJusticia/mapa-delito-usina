@@ -114,12 +114,13 @@ export function headersPara(config: ConfigModelo, consumidor: string): Record<st
  * @param titulo Nombre del consumidor. Es la clave de la sesión de OpenCode Go
  *               y el header de atribución X-Title de OpenRouter.
  * @param opciones.fetch Inyectable para testear sin red.
+ * @param opciones.config Otro modelo que el activo (la segunda lectura del clasificador).
  */
 export function crearClienteLLM(
   titulo: string,
-  opciones: { fetch?: typeof fetch } = {}
+  opciones: { fetch?: typeof fetch; config?: ConfigModelo } = {}
 ): { cliente: OpenAI; config: ConfigModelo } {
-  const config = getConfigActiva()
+  const config = opciones.config ?? getConfigActiva()
   const envVar = ENV_API_KEY[config.proveedor]
   const apiKey = envVar ? (process.env[envVar] ?? '') : 'ollama'
 
