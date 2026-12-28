@@ -4,8 +4,9 @@
  * Flujo completo:
  * 0. Verifica que el proveedor LLM acepte requests (si no, sale con error en
  *    segundos en lugar de gastar la corrida entera)
- * 1. agent-browser (CLI) navega secciones policiales de cada medio
- * 2. El LLM identifica los links de homicidios en el snapshot de la portada
+ * 1. Lee la sección policial de cada medio con un pedido HTTP, varios a la vez.
+ *    Los que no se pueden leer así pasan a agent-browser, de a uno
+ * 2. El LLM identifica los links de homicidios en la lista de notas
  * 3. Se visita cada link y se extrae el texto de la nota
  * 4. El LLM extrae datos estructurados (openrouter.ts)
  * 5. Deduplicador determina si es hecho nuevo o cobertura existente
@@ -34,7 +35,7 @@ import './cargar-env'
 import { MAX_TOKENS_LLM } from '../../src/lib/pipeline/limites-llm'
 import { prisma } from '../../src/lib/mapa/queries'
 import { extraerDatosNoticia } from '../../src/lib/mapa/openrouter'
-import { deduplicar, clasificarCobertura, urlYaRegistrada } from '../../src/lib/mapa/deduplicador'
+import { deduplicar, clasificarCobertura, urlYaRegistrada, urlsRegistradas } from '../../src/lib/mapa/deduplicador'
 import { esSucesoNuevo } from '../../src/lib/pipeline/tipo-nota'
 import {
   crearClienteLLM,
@@ -55,6 +56,14 @@ import {
   resolverHref,
   EjecutableNoEncontradoError,
 } from '../../src/lib/pipeline/browser-cmd'
+import {
+  bajarPagina,
+  comoSnapshot,
+  enlacesDeSeccion,
+  extraerNota,
+  MINIMO_ENLACES,
+} from '../../src/lib/pipeline/lectura-directa'
+import { crearLimite, crearTurnos } from '../../src/lib/pipeline/paralelo'
 import { esDestinoPermitido } from '../../src/lib/pipeline/url-segura'
 import { MEDIOS, type MedioConfig } from '../../src/config/medios-pipeline'
 import { obtenerContenidoLLM, formatearUso } from '../../src/lib/pipeline/llamada-llm'
@@ -67,6 +76,7 @@ import { mantenerCasos } from '../../src/lib/pipeline/mantenimiento'
 import { describirErrorProveedor, saludLLM } from '../../src/lib/pipeline/salud-llm'
 import {
   describirAlcance,
+  normalizarTexto,
   parametrosDesdeArgumentos,
   seleccionarMedios,
 } from '../../src/lib/pipeline/opciones-corrida'
@@ -99,6 +109,11 @@ const DRY_RUN = PARAMETROS.dryRun
  */
 const MAX_NOTICIAS = PARAMETROS.maxNoticias
 const CONFIANZA_MINIMA = 75
+
+/** Medios que se leen a la vez por HTTP. Dentro de cada uno, las notas van de a una. */
+const MEDIOS_A_LA_VEZ = 8
+/** Notas que se analizan a la vez con el LLM. */
+const NOTAS_A_LA_VEZ = 8
 
 /**
  * Override para medir con datos cuánto snapshot conviene mandar.
@@ -317,7 +332,8 @@ Máximo ${maxResultados} resultados, ordenados de más a menos relevante.`
  */
 async function identificarNoticiasConIA(
   snapshot: string,
-  medio: string
+  medio: string,
+  maxCaracteres = SNAPSHOT_MAX_CHARS
 ): Promise<{ links: Array<{ ref: string; titulo: string }>; problema?: string }> {
 
   const { cliente, config } = crearClienteLLM('Mapa del Delito - Identificador')
@@ -347,7 +363,7 @@ async function identificarNoticiasConIA(
             // primeras notas. Un snapshot cortado a la mitad de un ref es
             // justo la situación en la que el modelo improvisa un ref inválido.
             // No bajarlo sin medir los prompt_tokens reales que quedan en los logs.
-            content: `Snapshot del sitio ${medio}:\n\n${snapshot.slice(0, SNAPSHOT_MAX_CHARS)}`,
+            content: `Snapshot del sitio ${medio}:\n\n${snapshot.slice(0, maxCaracteres)}`,
           },
         ],
         temperature: 0.1,
@@ -422,8 +438,87 @@ async function volverAlListado() {
   ab(comandos.tab(0))
 }
 
+interface MedioLeido {
+  noticias: NoticiaScrapeada[]
+  duplicadasTempranas: number
+  resultado: ResultadoMedio
+}
+
+const tipoDeMedio = (medio: MedioConfig) =>
+  medio.tipo ?? (medio.provincia && medio.provincia !== 'Nacional' ? 'provincial' : 'nacional')
+
+/**
+ * Lee un medio con pedidos HTTP, sin navegador. Devuelve null si la página no
+ * se deja leer así: ese medio queda para la segunda vuelta, con navegador.
+ */
+async function leerMedioDirecto(medio: MedioConfig): Promise<MedioLeido | null> {
+  const resultado: ResultadoMedio = { medio: medio.nombre, identificadas: 0, extraidas: 0 }
+  const noticias: NoticiaScrapeada[] = []
+  try {
+    const seccion = await bajarPagina(medio.urlPoliciales || medio.url || '')
+    const todos = enlacesDeSeccion(seccion)
+    if (todos.length < MINIMO_ENLACES) {
+      log('🌐', `${medio.nombre}: ${todos.length} enlaces por lectura directa, se deja para el navegador`)
+      return null
+    }
+    // Lo ya registrado se saca antes de preguntarle al modelo.
+    const registradas = await urlsRegistradas(todos.map(e => e.url))
+    let duplicadasTempranas = registradas.size
+    const enlaces = todos.filter(e => !registradas.has(e.url))
+    if (enlaces.length === 0) return { noticias, duplicadasTempranas, resultado }
+
+    const inicioIdentificacion = Date.now()
+    // Sin recorte: la lista ya viene limpia y con un máximo de enlaces.
+    const { links, problema } = await identificarNoticiasConIA(comoSnapshot(enlaces), medio.nombre, Infinity)
+    metricas.tiempoIdentificacionLLMMs += Date.now() - inicioIdentificacion
+    metricas.llamadasLLM.identificacion++
+    if (problema) resultado.problema = problema
+
+    const elegidos = [...new Set(links.map(l => enlaces[Number(l.ref.slice(1)) - 1]).filter(e => e !== undefined))]
+    resultado.identificadas = elegidos.length
+
+    let sinTexto = 0
+    for (const enlace of elegidos) {
+      try {
+        const pagina = await bajarPagina(enlace.url)
+        const nota = extraerNota(pagina)
+        if (nota.texto.length <= 80) {
+          sinTexto++
+        } else if (pagina.url !== enlace.url && await urlYaRegistrada(pagina.url)) {
+          duplicadasTempranas++
+        } else {
+          noticias.push({
+            titulo: nota.titulo || enlace.titulo,
+            texto: nota.texto,
+            url: pagina.url,
+            medio: medio.nombre,
+            medioTipo: tipoDeMedio(medio),
+            provinciaOrigen: medio.provincia,
+            fechaPublicacion: interpretarFechaPublicacion(nota.publicada),
+          })
+        }
+      } catch (error) {
+        sinTexto++
+        log('⚠️', `${medio.nombre}: no se pudo leer una nota (${String(error).slice(0, 80)}) — ${enlace.url.slice(0, 100)}`)
+      }
+      await dormir(1000) // cortesía con el sitio del medio
+    }
+    if (elegidos.length > 0 && sinTexto === elegidos.length) {
+      log('🌐', `${medio.nombre}: ninguna nota se pudo leer directo, se deja para el navegador`)
+      return null
+    }
+    log('📊', `${medio.nombre}: ${todos.length} enlaces, ${elegidos.length} identificadas, ${noticias.length} leídas`)
+    return { noticias, duplicadasTempranas, resultado }
+  } catch (error) {
+    log('🌐', `${medio.nombre}: lectura directa no disponible (${String(error).slice(0, 80)}), se deja para el navegador`)
+    return null
+  }
+}
+
 /**
  * Scrapea un medio usando el Tab Isolation Pattern.
+ *
+ * Es la segunda vuelta: solo los medios que leerMedioDirecto() no pudo leer.
  *
  * Flujo (basado en issue #853 de agent-browser):
  * 1. Navegar a la sección policial en tab 0
@@ -437,7 +532,7 @@ async function volverAlListado() {
  */
 async function scrapearMedio(
   medio: MedioConfig
-): Promise<{ noticias: NoticiaScrapeada[]; duplicadasTempranas: number; resultado: ResultadoMedio }> {
+): Promise<MedioLeido> {
   const urlTarget = medio.urlPoliciales || medio.url || ''
   log('📰', `Scrapeando ${medio.nombre} (${urlTarget})`)
   const noticias: NoticiaScrapeada[] = []
@@ -618,7 +713,7 @@ async function scrapearMedio(
             texto: texto.trim().slice(0, 8000),
             url: urlArticulo,
             medio: medio.nombre,
-            medioTipo: medio.tipo ?? (medio.provincia && medio.provincia !== 'Nacional' ? 'provincial' : 'nacional'),
+            medioTipo: tipoDeMedio(medio),
             provinciaOrigen: medio.provincia,
             fechaPublicacion: interpretarFechaPublicacion(contenido.publicada),
           })
@@ -670,8 +765,12 @@ interface ContextoInsercion {
   tipoPorCodigo: Map<string, { id: string }>
 }
 
+type DatosExtraidos = Awaited<ReturnType<typeof extraerDatosNoticia>>
+
+/** Las notas de una misma provincia se comparan con la base y se guardan de a una. */
+const porTurno = crearTurnos()
+
 async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion): Promise<void> {
-  const { tipoPorCodigo } = ctx
 
   textosDeLaCorrida.set(noticia.url, noticia.texto)
 
@@ -702,6 +801,13 @@ async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion
   }
 
   contadores.hechosExtraidos++
+  const provincia = datos.ubicacion.provincia
+  await porTurno(provincia ? normalizarTexto(provincia) : null, () => registrarHecho(noticia, datos, ctx))
+}
+
+/** Compara la nota con los casos ya cargados y la guarda. Siempre dentro de porTurno(). */
+async function registrarHecho(noticia: NoticiaScrapeada, datos: DatosExtraidos, ctx: ContextoInsercion): Promise<void> {
+  const { tipoPorCodigo } = ctx
 
   // ── Deduplicación inteligente ──
   // Se mide el tiempo de la fase completa, no una llamada LLM garantizada:
@@ -939,9 +1045,6 @@ async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion
 
     contadores.coberturasVinculadas++
   }
-
-  // Rate limiting entre llamadas al proveedor LLM
-  await dormir(1000)
 }
 
 // ════════════════════════════════════════════
@@ -1188,42 +1291,55 @@ async function main(): Promise<number> {
 
 let fuenteId: string | null = null
 
+/** Abre el navegador. Devuelve el motivo si no se puede usar. */
+function iniciarBrowser(): string | undefined {
+  // Se usa la ruta explícita dentro de node_modules en vez del PATH, para no
+  // depender de un binario global de versión desconocida ni de un PATH inyectado.
+  try {
+    log('✅', `agent-browser encontrado en ${resolverEjecutable()}`)
+  } catch (error) {
+    if (error instanceof EjecutableNoEncontradoError) return error.message
+    throw error
+  }
+  const versionAB = ab(comandos.version(), 5000)
+  if (!versionAB) return 'agent-browser está instalado pero no responde (probá: npx agent-browser install)'
+  log('✅', `agent-browser ${versionAB}`)
+  browserIniciado = true
+  return prewarmDaemon() ? undefined : 'no se pudo iniciar el browser (agent-browser)'
+}
+
+const DIA_MS = 86_400_000
+
 /**
- * Recorre los medios. Devuelve el motivo si la corrida hubo que abortarla
- * (browser inutilizable, proveedor LLM caído a mitad de camino), o undefined.
+ * Fecha desde la que interesan las notas. Las que se descartan no quedan en la
+ * base, así que sin este corte se volvían a analizar todos los días mientras
+ * siguieran en la portada. Se cuenta desde la última corrida completa: si el
+ * pipeline estuvo caído una semana, la siguiente mira esa semana.
+ */
+async function fechaDeCorte(): Promise<Date> {
+  const tope = Date.now() - 30 * DIA_MS
+  if (PARAMETROS.medios.length > 0 || PARAMETROS.provincias.length > 0) return new Date(tope)
+  try {
+    const previa = await prisma.corridaPipeline.findFirst({
+      where: { claveUnica: { not: null }, estado: 'completada' },
+      orderBy: { creadaAt: 'desc' },
+      select: { creadaAt: true },
+    })
+    return new Date(Math.max(tope, (previa?.creadaAt.getTime() ?? 0) - 2 * DIA_MS))
+  } catch {
+    return new Date(tope)
+  }
+}
+
+/**
+ * Recorre los medios en dos vueltas: primero todos por HTTP, varios a la vez;
+ * después, con navegador y de a uno, los que no se dejaron leer. Devuelve el
+ * motivo si hubo que cortar la corrida, o undefined.
  */
 async function recorrerMedios(
   medios: MedioConfig[],
   resultadosMedios: ResultadoMedio[]
 ): Promise<string | undefined> {
-  // Resolver el ejecutable local antes de cualquier otra cosa. Se usa la ruta
-  // explícita dentro de node_modules en vez del PATH, para no depender de un
-  // binario global de versión desconocida ni de un PATH inyectado.
-  try {
-    const ruta = resolverEjecutable()
-    log('✅', `agent-browser encontrado en ${ruta}`)
-  } catch (error) {
-    if (error instanceof EjecutableNoEncontradoError) {
-      log('❌', error.message)
-      return error.message
-    }
-    throw error
-  }
-
-  const versionAB = ab(comandos.version(), 5000)
-  if (!versionAB) {
-    log('❌', 'agent-browser está instalado pero no responde')
-    log('💡', 'Probá: npx agent-browser install')
-    return 'agent-browser está instalado pero no responde (probá: npx agent-browser install)'
-  }
-  log('✅', `agent-browser ${versionAB}`)
-
-  // Pre-warm del daemon (una vez al inicio)
-  browserIniciado = true
-  if (!prewarmDaemon()) {
-    return 'no se pudo iniciar el browser (agent-browser)'
-  }
-
   // Obtener o crear fuente periodística. En dry-run no se crea nada.
   const existente = await prisma.fuente.findFirst({ where: { nombre: 'Medios Periodísticos' } })
   if (existente) {
@@ -1249,41 +1365,29 @@ async function recorrerMedios(
     fuenteId: fuenteId ?? 'dry-run',
     tipoPorCodigo: new Map(tiposDelito.map(t => [t.codigoSnic, t])),
   }
+  const corte = await fechaDeCorte()
+  log('🗓️', `Se analizan las notas publicadas desde el ${fechaArgentina(corte)}`)
 
-  // ── Procesar cada medio ──
-  for (let i = 0; i < medios.length; i++) {
-    const medio = medios[i]
+  const analizar = crearLimite(NOTAS_A_LA_VEZ)
+  let terminados = 0
 
-    const abortar = saludLLM.motivoParaAbortar()
-    if (abortar) {
-      log('🚨', `Se corta la corrida antes de ${medio.nombre}: ${abortar}`)
-      return abortar
-    }
-
-    log('', '─'.repeat(60))
-    emitirProgreso({ medioIndice: i + 1, medio: medio.nombre, fase: 'navegando' })
-
-    const { noticias: noticiasRaw, duplicadasTempranas, resultado } = await scrapearMedio(medio)
+  const procesarMedio = async (medio: MedioConfig, { noticias, duplicadasTempranas, resultado }: MedioLeido) => {
     resultadosMedios.push(resultado)
-    contadores.noticiasScrapeadas += noticiasRaw.length
-    // Duplicados detectados antes de extraer: cuentan igual que los que
-    // descubre deduplicar() después — solo se adelanta CUÁNDO se detectan.
+    const recientes = noticias.filter(n => !n.fechaPublicacion || n.fechaPublicacion >= corte)
+    if (recientes.length < noticias.length) {
+      log('🗓️', `${medio.nombre}: ${noticias.length - recientes.length} nota(s) vieja(s), no se analizan`)
+    }
+    resultado.extraidas = recientes.length
+    contadores.noticiasScrapeadas += recientes.length
     contadores.duplicados += duplicadasTempranas
-    resultado.extraidas = noticiasRaw.length
 
-    emitirProgreso({ fase: 'extrayendo' })
-    for (const noticia of noticiasRaw) {
-      const motivo = saludLLM.motivoParaAbortar()
-      if (motivo) {
-        log('🚨', `Se corta la corrida en ${medio.nombre}: ${motivo}`)
-        return motivo
-      }
+    await Promise.all(recientes.map(noticia => analizar(async () => {
+      if (saludLLM.motivoParaAbortar()) return
       try {
         await procesarNoticia(noticia, ctx)
       } catch (error) {
         // Un error de base en UNA noticia (conexión cortada, una URL que otra
-        // corrida insertó un instante antes) ya no tira abajo el resto de los
-        // medios del día: antes llegaba hasta main().catch().
+        // corrida insertó un instante antes) no tira abajo el resto.
         if ((error as { code?: string })?.code === 'P2002') {
           log('⏭️', `URL registrada por otra corrida en paralelo: ${noticia.url.slice(0, 60)}`)
           contadores.duplicados++
@@ -1293,10 +1397,42 @@ async function recorrerMedios(
         }
       }
       emitirProgreso()
+    })))
+    emitirProgreso({ medioIndice: ++terminados, medio: medio.nombre })
+  }
+
+  // ── Primera vuelta: lectura directa ──
+  const paraNavegador: MedioConfig[] = []
+  const leer = crearLimite(MEDIOS_A_LA_VEZ)
+  emitirProgreso({ fase: 'extrayendo' })
+  await Promise.all(medios.map(async medio => {
+    const leido = await leer(async () => (saludLLM.motivoParaAbortar() ? undefined : leerMedioDirecto(medio)))
+    if (leido === null) paraNavegador.push(medio)
+    else if (leido) await procesarMedio(medio, leido)
+  }))
+
+  // ── Segunda vuelta: navegador ──
+  if (paraNavegador.length > 0 && !saludLLM.motivoParaAbortar()) {
+    log('🌐', `Con navegador (${paraNavegador.length}): ${paraNavegador.map(m => m.nombre).join(', ')}`)
+    const falla = iniciarBrowser()
+    if (falla) log('❌', falla)
+    for (const medio of paraNavegador) {
+      if (falla) {
+        resultadosMedios.push({
+          medio: medio.nombre, identificadas: 0, extraidas: 0,
+          problema: `no se pudo abrir la sección (${falla})`,
+        })
+        continue
+      }
+      if (saludLLM.motivoParaAbortar()) break
+      emitirProgreso({ medio: medio.nombre, fase: 'navegando' })
+      await procesarMedio(medio, await scrapearMedio(medio))
     }
   }
 
-  return undefined
+  const abortar = saludLLM.motivoParaAbortar()
+  if (abortar) log('🚨', `Se cortó la corrida: ${abortar}`)
+  return abortar ?? undefined
 }
 
 /** Cierra el browser de esta corrida si se llegó a abrir. */

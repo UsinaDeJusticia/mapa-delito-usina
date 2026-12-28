@@ -500,6 +500,12 @@ export async function urlYaRegistrada(url: string): Promise<boolean> {
   return cobertura !== null
 }
 
+/** Cuáles de estas URLs ya están en la base, en una sola consulta. */
+export async function urlsRegistradas(urls: string[]): Promise<Set<string>> {
+  const filas = await prisma.coberturaMediatica.findMany({ where: { url: { in: urls } }, select: { url: true } })
+  return new Set(filas.map(f => f.url))
+}
+
 export async function deduplicar(datos: DatosNoticia): Promise<ResultadoDeduplicacion> {
 
   // 1. Verificar URL duplicada

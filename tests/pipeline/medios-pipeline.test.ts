@@ -7,15 +7,9 @@
  * necesita— pasó a poder importarse de verdad: con tipos, sin regex, y sin que
  * un cambio de formato del archivo rompa el test por el motivo equivocado.
  *
- * RAMA `estable-premio`: esta rama reduce deliberadamente los 66 medios activos
- * de producción a 13, uno fuerte por región geográfica, para la presentación al
- * premio. No es una regresión de cobertura — es una decisión explícita: con 66
- * medios la corrida diaria pasó a usar GitHub Actions como si fuera un servidor
- * (~80 min/día contra sitios de terceros), lo cual viola sus políticas de uso.
- * La migración a un host propio con descubrimiento por feeds sigue en curso en
- * `claude/gifted-rubin-ad1Tg`; esta rama prioriza estabilidad y bajo riesgo
- * operativo para la demo, no escala. Los tests de abajo reflejan ESTE recorte
- * a propósito, no el de producción — no restaurarlos "por las dudas".
+ * La lista estuvo recortada a 13 medios porque la corrida usaba GitHub Actions
+ * como servidor (~80 min/día con 66 medios). Desde diciembre de 2026 corre en
+ * Cloudflare y lee varios medios a la vez, así que el recorte dejó de hacer falta.
  */
 
 import { test, describe } from 'node:test'
@@ -68,49 +62,6 @@ describe('la lista MEDIOS no tiene entradas rotas', () => {
   })
 })
 
-describe('los 7 candidatos de Buenos Aires del health-check existen igual, aunque acá estén desactivados', () => {
-  // En producción (master) el health-check activó estos 7. En esta rama piloto
-  // se desactivaron a propósito junto con el resto de Buenos Aires: la
-  // cobertura geográfica de 13 medios no puede darle 8 entradas a una sola
-  // provincia. Solo se verifica que sigan existiendo en la lista (no se
-  // perdieron por accidente al recortar), no que estén activos.
-  const CANDIDATOS_BA = [
-    'mdp0223', 'elmarplatense', 'lanueva', '0221laplata',
-    'elcomercioonline', 'vivieloeste', 'minutouno',
-    'elpopularolav', 'ecosdiarios',
-  ]
-
-  test('todos existen en la lista', () => {
-    const ids = new Set(MEDIOS.map(m => m.id))
-    for (const id of CANDIDATOS_BA) {
-      assert.ok(ids.has(id), `falta el medio "${id}"`)
-    }
-  })
-})
-
-describe('la cobertura piloto es exactamente la elegida para la presentación', () => {
-  // 13 medios, uno fuerte por región, cruzados contra la corrida de producción
-  // real del 22/8 antes de elegirlos (ver el plan de la rama estable-premio).
-  // Si esta lista cambia, tiene que ser una decisión explícita, no un efecto
-  // secundario de tocar medios-pipeline.ts por otra razón.
-  // Actualizado tras el dry-run del 31/8 a 10000 chars: lavoz, rosario3,
-  // eltribuno, norte, losandes y unoentrerios dieron 0 noticias reales (el LLM
-  // corrió y no encontró nada, no un timeout de red) y se reemplazaron por
-  // otro medio de la misma provincia. infobae y lmneuquen fallaron por
-  // ETIMEDOUT al sacar el snapshot en esa corrida — un problema de
-  // infraestructura, no de contenido — así que se dejaron sin tocar.
-  const PILOTO = [
-    'infobae', 'eldia', 'cadena3', 'airedesantafe', 'diariouno',
-    'nuevodiariasalta', 'lagaceta', 'diariochaco', 'ellitoralcorrientes',
-    'ahoraentrerios', 'lmneuquen', 'rionegro', 'diariodecuyo',
-  ]
-
-  test('son exactamente estos 13, ni uno más ni uno menos', () => {
-    const activos = MEDIOS.filter(m => m.activo !== false).map(m => m.id).sort()
-    assert.deepEqual(activos, [...PILOTO].sort())
-  })
-})
-
 describe('los medios con fallo inequívoco están desactivados', () => {
   // DNS que no resuelve y TLS inválido: no hay WAF de por medio, así que el
   // veredicto es concluyente. Cada uno gastaba tiempo de la corrida diaria.
@@ -127,34 +78,17 @@ describe('los medios con fallo inequívoco están desactivados', () => {
   }
 })
 
-describe('cobertura por provincia — piloto de estable-premio', () => {
-  // En producción (master) Buenos Aires tiene ≥12 medios activos porque es la
-  // provincia con más homicidios. Acá, con solo 13 medios totales, la meta
-  // explícita es UN medio fuerte por región (ver el plan de estable-premio) —
-  // darle 12 a Buenos Aires dejaría a la mitad del país sin ningún pin en la
-  // demo. Formosa, CABA propia, Misiones, Jujuy, etc. quedan fuera del piloto
-  // a propósito: es una cobertura reducida, no un hueco accidental.
-  test('Buenos Aires tiene exactamente 1 medio activo en el piloto', () => {
-    const ba = MEDIOS.filter(m => m.provincia === 'Buenos Aires' && m.activo !== false)
-    assert.deepEqual(ba.map(m => m.id), ['eldia'])
-  })
-
-  test('cada provincia del piloto aporta como máximo 1 medio activo', () => {
-    // Es la propiedad que define "cobertura geográfica, no volumen": si algún
-    // día se activa un segundo medio de la misma provincia sin desactivar el
-    // primero, este test avisa en vez de dejarlo pasar en silencio.
-    const porProvincia = new Map<string, string[]>()
-    for (const m of MEDIOS) {
-      if (m.activo === false || !m.provincia) continue
-      const lista = porProvincia.get(m.provincia) ?? []
-      lista.push(m.id)
-      porProvincia.set(m.provincia, lista)
-    }
-    const conMasDeUno = [...porProvincia.entries()].filter(([, ids]) => ids.length > 1)
-    assert.deepEqual(
-      conMasDeUno, [],
-      `provincias con más de 1 medio activo: ${conMasDeUno.map(([p, ids]) => `${p}: ${ids.join(', ')}`).join(' | ')}`
-    )
+describe('cobertura por provincia', () => {
+  test('todas las provincias tienen al menos un medio encendido', () => {
+    const PROVINCIAS = [
+      'Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa',
+      'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan',
+      'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán',
+    ]
+    const cubiertas = new Set(MEDIOS.filter(m => m.activo !== false).map(m => m.provincia))
+    assert.deepEqual(PROVINCIAS.filter(p => !cubiertas.has(p)), [])
+    // CABA no tiene medio propio: la cubren los nacionales.
+    assert.ok(MEDIOS.filter(m => m.activo !== false && (m.provincia === 'Nacional' || m.tipo === 'nacional')).length >= 3)
   })
 })
 

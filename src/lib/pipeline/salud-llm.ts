@@ -120,5 +120,10 @@ export class MonitorSaludLLM {
   }
 }
 
-/** Instancia del proceso. Los tests crean la suya. */
-export const saludLLM = new MonitorSaludLLM()
+/**
+ * Instancia del proceso. Los tests crean la suya.
+ *
+ * Con varias llamadas a la vez, un solo corte de red hace fallar a todas las
+ * que estaban en curso: los umbrales tienen que ser mayores que esa cantidad.
+ */
+export const saludLLM = new MonitorSaludLLM(UMBRAL_FALLOS_PROVEEDOR * 5, UMBRAL_SIN_EXITO * 3)
