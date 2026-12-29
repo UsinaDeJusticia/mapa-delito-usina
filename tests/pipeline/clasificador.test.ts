@@ -43,7 +43,9 @@ describe('decidir', () => {
 
   test('un caso con notas de dos víctimas distintas queda en duda', () => {
     const dos = [...notas, { medio: 'Otro', titulo: 'Investigan la caída de una joven', texto: '' }]
-    assert.equal(decidir(lectura({ mismoHecho: 'no' }), lectura(), dos).resultado, 'en_duda')
+    assert.equal(decidir(lectura({ mismoHecho: 'no' }), lectura({ mismoHecho: 'no' }), dos).resultado, 'en_duda')
+    // Una sola alarma no alcanza: dejaba en duda homicidios claros.
+    assert.equal(decidir(lectura({ mismoHecho: 'no' }), lectura(), dos).resultado, 'homicidio')
     assert.equal(decidir(lectura(), lectura(), dos).resultado, 'homicidio')
   })
 
