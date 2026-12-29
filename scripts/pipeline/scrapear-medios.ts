@@ -893,6 +893,14 @@ async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion
         }
       })
 
+      // Con el nombre guardado, las próximas notas se comparan contra esa víctima.
+      if (datos.nombreVictima) {
+        await tx.hechoDelictivo.updateMany({
+          where: { id: hechoId, nombreVictima: null },
+          data: { nombreVictima: datos.nombreVictima },
+        })
+      }
+
       // Promoción automática a VERIFICADO: 3+ coberturas de 2+ medios.
       //
       // Antes bastaban 3 coberturas cualesquiera, y eso:

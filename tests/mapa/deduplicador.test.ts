@@ -9,6 +9,7 @@ import {
   tokensParaBuscarNombre,
   construirPromptDeduplicacion,
   DIAS_CANDIDATOS_ATRAS,
+  victimasDistintas,
 } from '../../src/lib/mapa/deduplicador'
 
 // ════════════════════════════════════════════
@@ -203,4 +204,11 @@ describe('prompt de deduplicación', () => {
     const largo = construirPromptDeduplicacion({ ...noticia, resumen: 'palabra '.repeat(500) }, [])
     assert.ok(largo.length < 4000)
   })
+})
+
+test('victimasDistintas separa solo cuando las dos notas nombran a personas distintas', () => {
+  assert.equal(victimasDistintas('Mía Victoria Barrera', 'Sabrina Flores'), true)
+  assert.equal(victimasDistintas('Mía Barrera', 'Mía Barrero'), false)
+  assert.equal(victimasDistintas('Mía Barrera', 'una joven de 19 años'), false)
+  assert.equal(victimasDistintas('Mía Barrera', null), false)
 })

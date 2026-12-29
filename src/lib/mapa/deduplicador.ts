@@ -241,6 +241,17 @@ export function mismoNombreVictima(a: string | null | undefined, b: string | nul
   return corto.every(t => setLargo.has(t))
 }
 
+/**
+ * Las dos notas nombran a la víctima y no comparten ni nombre ni apellido.
+ * "Mía Barrera" y "Mía Barrero" no cuentan: los medios escriben mal los nombres.
+ */
+export function victimasDistintas(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return false
+  const ta = tokensNombre(a)
+  const tb = new Set(tokensNombre(b))
+  return ta.length >= 2 && tb.size >= 2 && !ta.some(t => tb.has(t))
+}
+
 /** Ventana para aceptar una coincidencia de nombre sin consultar al modelo. */
 const DIAS_VENTANA_NOMBRE = 90
 
@@ -383,7 +394,7 @@ async function confirmarConIA(
         const linea = formatearUso(d, 'deduplicación')
         if (linea) console.log(linea)
       },
-      ejecutar: () => cliente.chat.completions.create({
+      ejecutar: signal => cliente.chat.completions.create({
         model: config.modelo,
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.1,
@@ -391,7 +402,7 @@ async function confirmarConIA(
         // fallback asume "es un hecho nuevo", así que duplica el caso en el mapa.
         max_tokens: MAX_TOKENS_LLM.deduplicacion,
         ...(parametrosExtraLLM(config) as object),
-      }),
+      }, { signal }),
     })
 
     if (!resultado.ok) {
@@ -517,7 +528,9 @@ export async function deduplicar(datos: DatosNoticia): Promise<ResultadoDeduplic
   }
 
   // 2. Buscar candidatos similares
-  const candidatos = await buscarHechosSimilares(datos)
+  //    Un caso con otra víctima nombrada nunca es el mismo: no se deja a criterio del modelo.
+  const candidatos = (await buscarHechosSimilares(datos))
+    .filter(c => !victimasDistintas(datos.nombreVictima, c.nombreVictima))
 
   // 3. Sin candidatos → nuevo
   if (candidatos.length === 0) {

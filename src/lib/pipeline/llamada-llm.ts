@@ -157,7 +157,12 @@ export function formatearUso(d: DiagnosticoLLM, etiqueta: string): string | null
 
 export interface OpcionesLlamada {
   /** Hace la llamada al proveedor. Se invoca una vez por intento. */
-  ejecutar: () => Promise<unknown>
+  ejecutar: (corte: AbortSignal) => Promise<unknown>
+  /**
+   * Tope por intento. El timeout de la SDK no alcanza: el 29/12/2026 seis
+   * respuestas a medio llegar dejaron una corrida colgada casi dos horas.
+   */
+  maximoMs?: number
   /** Para los logs: la URL de la noticia, o el nombre del medio. */
   etiqueta: string
   /**
@@ -207,6 +212,23 @@ export type ResultadoLlamada =
       errorProveedor?: ErrorProveedor
     }
 
+/** Espera la respuesta como mucho `ms`; después corta el pedido y falla. */
+async function conTope(ejecutar: OpcionesLlamada['ejecutar'], ms: number): Promise<unknown> {
+  const control = new AbortController()
+  let reloj: NodeJS.Timeout | undefined
+  const vencido = new Promise<never>((_, fallar) => {
+    reloj = setTimeout(() => {
+      fallar(new Error(`sin respuesta en ${Math.round(ms / 1000)} s`))
+      control.abort()
+    }, ms)
+  })
+  try {
+    return await Promise.race([ejecutar(control.signal), vencido])
+  } finally {
+    clearTimeout(reloj)
+  }
+}
+
 const dormirReal = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
 /**
@@ -230,6 +252,7 @@ export async function obtenerContenidoLLM({
   registrar = console.error,
   registrarUso,
   salud = saludLLM,
+  maximoMs = 10 * 60_000,
 }: OpcionesLlamada): Promise<ResultadoLlamada> {
   let ultimoMotivo = 'sin intentos'
   let ultimoError: ErrorProveedor | undefined
@@ -237,7 +260,7 @@ export async function obtenerContenidoLLM({
   for (let intento = 1; intento <= intentos; intento++) {
     let diagnostico: DiagnosticoLLM | null = null
     try {
-      const respuesta = await ejecutar()
+      const respuesta = await conTope(ejecutar, maximoMs)
       diagnostico = diagnosticar(respuesta)
       ultimoError = undefined
 

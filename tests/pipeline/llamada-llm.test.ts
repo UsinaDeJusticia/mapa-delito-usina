@@ -344,3 +344,19 @@ describe('formatearUso', () => {
     assert.ok(!linea.includes('victima'), 'el contenido crudo no debería ir en el log de éxito')
   })
 })
+
+test('una respuesta que nunca termina se corta y se reintenta', async () => {
+  let intentos = 0
+  let cortada = false
+  const r = await obtenerContenidoLLM({
+    etiqueta: 'prueba', salud: null, intentos: 2, maximoMs: 20,
+    dormir: async () => {}, registrar: () => {},
+    ejecutar: corte => {
+      if (++intentos === 2) return Promise.resolve({ choices: [{ message: { content: 'ok' } }] })
+      corte.addEventListener('abort', () => { cortada = true })
+      return new Promise(() => {})
+    },
+  })
+  assert.equal(r.ok, true)
+  assert.equal(cortada, true)
+})
