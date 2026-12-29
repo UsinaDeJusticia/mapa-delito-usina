@@ -30,6 +30,8 @@ type SiNo = (typeof SI_NO)[number]
 export interface Lectura {
   /** ¿Habla de un hecho concreto ocurrido en Argentina, y no de estadísticas o de otro país? */
   hechoPuntual: SiNo
+  /** 'no' si las notas hablan de víctimas o crímenes distintos: el caso está mal armado. */
+  mismoHecho: SiNo
   murio: SiNo
   intencional: SiNo
   victimaMujerOTrans: SiNo
@@ -62,6 +64,7 @@ Clasificá el hecho que la nota informa, no otro crimen que recuerde como antece
 
 Respondé cada punto:
 - "hecho_puntual": "si" solo si se trata de un hecho concreto ocurrido en Argentina. "no" si es un balance o una estadística de varios casos (aunque cuente alguno), opinión, ficción u otro país.
+- "mismo_hecho": "no" si alguna de las notas trata de otra víctima o de otro crimen que las demás. "si" si todas cuentan el mismo hecho o hay una sola nota.
 - "murio": si la víctima falleció. Un herido grave es "no".
 - "intencional": "si" cuando alguien atacó a la víctima (golpes, arma, fuego, asfixia, atropello a propósito), aunque la pelea fuera por algo menor o el acusado diga que no quiso matarla. Accidente, siniestro vial, suicidio o muerte natural: "no". Muerte dudosa, cuerpo hallado sin causa o autopsia pendiente: "no_se_sabe". No prueban un ataque que la familia pida justicia o sospeche, que intervenga la fiscalía de homicidios ni que se active el protocolo de femicidio, que se aplica a toda muerte violenta de una mujer.
 - "victima_mujer_o_trans": si la persona asesinada es mujer, niña, travesti o trans. Mirá a la víctima, no al acusado, aunque él también haya muerto.
@@ -77,7 +80,7 @@ Respondé cada punto:
 - "confianza": 0 a 100.
 
 Respondé un solo objeto JSON para todo el caso, aunque haya varias notas (nunca una lista), con esta forma, eligiendo un valor en cada campo:
-{"hecho_puntual":"si|no|no_se_sabe","murio":"si|no|no_se_sabe","intencional":"si|no|no_se_sabe","victima_mujer_o_trans":"si|no|no_se_sabe","acusado_varon":"si|no|no_se_sabe","categoria":"una de las seis","evidencia":"frase textual","confianza":0-100}`
+{"hecho_puntual":"si|no|no_se_sabe","mismo_hecho":"si|no|no_se_sabe","murio":"si|no|no_se_sabe","intencional":"si|no|no_se_sabe","victima_mujer_o_trans":"si|no|no_se_sabe","acusado_varon":"si|no|no_se_sabe","categoria":"una de las seis","evidencia":"frase textual","confianza":0-100}`
 
 // ─── Validación ─────────────────────────────
 
@@ -87,7 +90,7 @@ export function validarLectura(crudo: unknown): Validacion<Lectura> {
   }
   const c = crudo as Record<string, unknown>
   const errores: string[] = []
-  for (const campo of ['hecho_puntual', 'murio', 'intencional', 'victima_mujer_o_trans', 'acusado_varon']) {
+  for (const campo of ['hecho_puntual', 'mismo_hecho', 'murio', 'intencional', 'victima_mujer_o_trans', 'acusado_varon']) {
     if (!(SI_NO as readonly unknown[]).includes(c[campo])) errores.push(`${campo}: se esperaba si, no o no_se_sabe`)
   }
   // Si no hubo homicidio, los modelos dejan la categoría vacía: ahí no se usa.
@@ -104,6 +107,7 @@ export function validarLectura(crudo: unknown): Validacion<Lectura> {
     ok: true,
     valor: {
       hechoPuntual: c.hecho_puntual as SiNo,
+      mismoHecho: c.mismo_hecho as SiNo,
       murio: c.murio as SiNo,
       intencional: c.intencional as SiNo,
       victimaMujerOTrans: c.victima_mujer_o_trans as SiNo,
@@ -161,6 +165,7 @@ export function decidir(primera: Lectura | null, segunda: Lectura | null, notas:
   const confianza = Math.min(a.confianza, b.confianza)
   const ambas = (cumple: (l: Lectura) => boolean) => lecturas.every(cumple)
 
+  if (notas.length > 1 && lecturas.some(l => l.mismoHecho === 'no')) return duda('las notas mezclan casos distintos')
   if (!ambas(l => evidenciaReal(l.evidencia, notas))) return duda('la frase citada no está en las notas')
   if (confianza < CONFIANZA_MINIMA) return duda(`confianza baja (${confianza})`)
 
@@ -221,8 +226,9 @@ async function leer(notas: NotaDelCaso[], config: ConfigModelo): Promise<Respues
       etiqueta,
       // La salud mide el recorrido de los medios: si falla el segundo modelo, la corrida sigue siendo buena.
       salud: null,
+      maximoMs: 3 * 60_000,
       aceptar: contenido => interpretar(contenido).ok,
-      ejecutar: () =>
+      ejecutar: signal =>
         cliente.chat.completions.create({
           model: config.modelo,
           messages: [
@@ -232,7 +238,7 @@ async function leer(notas: NotaDelCaso[], config: ConfigModelo): Promise<Respues
           temperature: 0,
           max_tokens: MAX_TOKENS_LLM.clasificacion,
           ...(parametrosExtraLLM(config) as object),
-        }),
+        }, { signal }),
     })
     if (!respuesta.ok) {
       // Contestó siempre algo inservible: es una duda sobre el caso, no una caída del proveedor.

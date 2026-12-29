@@ -376,7 +376,7 @@ export async function extraerDatosNoticia(
       },
       // Un JSON cortado es justo el caso que un segundo intento suele resolver.
       aceptar: contenido => parsearJsonLLM(contenido).ok,
-      ejecutar: () =>
+      ejecutar: signal =>
         cliente.chat.completions.create({
           model: config.modelo,
           messages: [
@@ -393,7 +393,7 @@ export async function extraerDatosNoticia(
           temperature: 0.1,
           max_tokens: MAX_TOKENS_LLM.extraccion,
           ...(parametrosExtraLLM(config) as object),
-        }),
+        }, { signal }),
     })
 
     if (!resultado.ok) {

@@ -12,7 +12,7 @@ const notas: NotaDelCaso[] = [{
 }]
 
 const lectura = (cambios: Partial<Lectura> = {}): Lectura => ({
-  hechoPuntual: 'si', murio: 'si', intencional: 'si', victimaMujerOTrans: 'si', acusadoVaron: 'si',
+  hechoPuntual: 'si', mismoHecho: 'si', murio: 'si', intencional: 'si', victimaMujerOTrans: 'si', acusadoVaron: 'si',
   categoria: 'femicidio',
   evidencia: 'había denunciado a su expareja por violencia de genero',
   confianza: 90,
@@ -39,6 +39,12 @@ describe('decidir', () => {
     // Sin acusado identificado puede ser femicidio igual.
     const sinAcusado = resultado({ acusadoVaron: 'no_se_sabe' }, { acusadoVaron: 'no_se_sabe' })
     assert.equal(sinAcusado.resultado === 'homicidio' && sinAcusado.categoria, 'femicidio')
+  })
+
+  test('un caso con notas de dos víctimas distintas queda en duda', () => {
+    const dos = [...notas, { medio: 'Otro', titulo: 'Investigan la caída de una joven', texto: '' }]
+    assert.equal(decidir(lectura({ mismoHecho: 'no' }), lectura(), dos).resultado, 'en_duda')
+    assert.equal(decidir(lectura(), lectura(), dos).resultado, 'homicidio')
   })
 
   test('una frase inventada, una confianza baja o una lectura que falta dejan el caso en duda', () => {
@@ -81,7 +87,7 @@ test('evidenciaReal ignora tildes y comillas pero no acepta frases sueltas', () 
 
 test('validarLectura rechaza valores fuera de la lista', () => {
   const base = {
-    hecho_puntual: 'si', murio: 'si', intencional: 'si', victima_mujer_o_trans: 'no', acusado_varon: 'si',
+    hecho_puntual: 'si', mismo_hecho: 'si', murio: 'si', intencional: 'si', victima_mujer_o_trans: 'no', acusado_varon: 'si',
     categoria: 'homicidio_doloso', evidencia: 'texto', confianza: 90,
   }
   assert.equal(validarLectura(base).ok, true)
