@@ -33,6 +33,8 @@ export interface Lectura {
   murio: SiNo
   intencional: SiNo
   victimaMujerOTrans: SiNo
+  /** 'no' solo si la única persona acusada es una mujer. */
+  acusadoVaron: SiNo
   categoria: Categoria
   evidencia: string
   confianza: number
@@ -59,11 +61,12 @@ export const PROMPT_CLASIFICADOR = `Sos analista de Usina de Justicia, ONG argen
 Respondé cada punto:
 - "hecho_puntual": "si" solo si se trata de un hecho concreto ocurrido en Argentina. "no" si es un balance o una estadística de varios casos (aunque cuente alguno), opinión, ficción u otro país.
 - "murio": si la víctima falleció. Un herido grave es "no".
-- "intencional": "si" cuando alguien atacó a la víctima (golpes, arma, fuego, asfixia, atropello a propósito), aunque la pelea fuera por algo menor o el acusado diga que no quiso matarla. Accidente, siniestro vial, suicidio o muerte natural: "no". Muerte dudosa, cuerpo hallado sin causa o autopsia pendiente: "no_se_sabe".
+- "intencional": "si" cuando alguien atacó a la víctima (golpes, arma, fuego, asfixia, atropello a propósito), aunque la pelea fuera por algo menor o el acusado diga que no quiso matarla. Accidente, siniestro vial, suicidio o muerte natural: "no". Muerte dudosa, cuerpo hallado sin causa o autopsia pendiente: "no_se_sabe". No prueban un ataque que la familia pida justicia o sospeche, que intervenga la fiscalía de homicidios ni que se active el protocolo de femicidio, que se aplica a toda muerte violenta de una mujer.
 - "victima_mujer_o_trans": si la persona asesinada es mujer, niña, travesti o trans. Mirá a la víctima, no al acusado, aunque él también haya muerto.
+- "acusado_varon": "si" si el acusado o sospechoso es varón. "no" si la única persona acusada es una mujer. "no_se_sabe" si no hay nadie señalado.
 - "categoria", la primera que corresponda:
   1. "muerte_de_presunto_agresor": murió quien estaba robando o atacando.
-  2. "femicidio": murió una mujer, travesti o trans por violencia de género (pareja, expareja, violencia sexual o familiar) o la nota lo llama femicidio. Que la víctima sea mujer no alcanza: un robo no es femicidio.
+  2. "femicidio": un varón mató a una mujer, travesti o trans por violencia de género (pareja, expareja, violencia sexual o familiar), o la nota llama femicidio a ese crimen. Que la víctima sea mujer no alcanza: un robo no es femicidio. Si la acusada es una mujer, aunque sea su pareja, es "homicidio_doloso". Un bebé, niña o niño muerto a golpes por su padre, madre o padrastro es "homicidio_doloso", salvo que haya violencia sexual o la nota lo llame femicidio.
   3. "violencia_policial": la mató un integrante de una fuerza de seguridad en funciones.
   4. "homicidio_en_ocasion_de_robo": la mataron para robarle o durante un robo.
   5. "homicidio_vinculado_al_narcotrafico": sicarios, bandas o venta de drogas, dicho por la nota.
@@ -72,7 +75,7 @@ Respondé cada punto:
 - "confianza": 0 a 100.
 
 Respondé solo un JSON con esta forma, eligiendo un valor en cada campo:
-{"hecho_puntual":"si|no|no_se_sabe","murio":"si|no|no_se_sabe","intencional":"si|no|no_se_sabe","victima_mujer_o_trans":"si|no|no_se_sabe","categoria":"una de las seis","evidencia":"frase textual","confianza":0-100}`
+{"hecho_puntual":"si|no|no_se_sabe","murio":"si|no|no_se_sabe","intencional":"si|no|no_se_sabe","victima_mujer_o_trans":"si|no|no_se_sabe","acusado_varon":"si|no|no_se_sabe","categoria":"una de las seis","evidencia":"frase textual","confianza":0-100}`
 
 // ─── Validación ─────────────────────────────
 
@@ -82,7 +85,7 @@ export function validarLectura(crudo: unknown): Validacion<Lectura> {
   }
   const c = crudo as Record<string, unknown>
   const errores: string[] = []
-  for (const campo of ['hecho_puntual', 'murio', 'intencional', 'victima_mujer_o_trans']) {
+  for (const campo of ['hecho_puntual', 'murio', 'intencional', 'victima_mujer_o_trans', 'acusado_varon']) {
     if (!(SI_NO as readonly unknown[]).includes(c[campo])) errores.push(`${campo}: se esperaba si, no o no_se_sabe`)
   }
   // Si no hubo homicidio, los modelos dejan la categoría vacía: ahí no se usa.
@@ -102,6 +105,7 @@ export function validarLectura(crudo: unknown): Validacion<Lectura> {
       murio: c.murio as SiNo,
       intencional: c.intencional as SiNo,
       victimaMujerOTrans: c.victima_mujer_o_trans as SiNo,
+      acusadoVaron: c.acusado_varon as SiNo,
       categoria,
       evidencia: c.evidencia as string,
       confianza: confianza.valor,
@@ -141,11 +145,16 @@ export function esBalance(notas: NotaDelCaso[]): boolean {
 
 // ─── Decisión ───────────────────────────────
 
-/** Reglas fijas sobre las dos lecturas. Ante cualquier desacuerdo importante, duda. */
-export function decidir(a: Lectura | null, b: Lectura | null, notas: NotaDelCaso[]): Decision {
-  const duda = (motivo: string): Decision => ({ resultado: 'en_duda', confianza: 0, motivo })
-  if (!a || !b) return duda('faltó una de las dos lecturas')
+/** El Código Penal (art. 80, inc. 11) define el femicidio como cometido por un varón. */
+const sinFemicidioDeMujer = (l: Lectura): Lectura =>
+  l.categoria === 'femicidio' && l.acusadoVaron === 'no' ? { ...l, categoria: 'homicidio_doloso' } : l
 
+/** Reglas fijas sobre las dos lecturas. Ante cualquier desacuerdo importante, duda. */
+export function decidir(primera: Lectura | null, segunda: Lectura | null, notas: NotaDelCaso[]): Decision {
+  const duda = (motivo: string): Decision => ({ resultado: 'en_duda', confianza: 0, motivo })
+  if (!primera || !segunda) return duda('faltó una de las dos lecturas')
+
+  const [a, b] = [sinFemicidioDeMujer(primera), sinFemicidioDeMujer(segunda)]
   const lecturas = [a, b]
   const confianza = Math.min(a.confianza, b.confianza)
   const ambas = (cumple: (l: Lectura) => boolean) => lecturas.every(cumple)
@@ -196,6 +205,11 @@ interface Respuesta {
 }
 const SIN_RESPUESTA: Respuesta = { respondio: false, lectura: null }
 
+function interpretar(contenido: string): Validacion<Lectura> {
+  const json = parsearJsonLLM(contenido)
+  return json.ok ? validarLectura(json.valor) : json
+}
+
 async function leer(notas: NotaDelCaso[], config: ConfigModelo): Promise<Respuesta> {
   if (credencialFaltante(config)) return SIN_RESPUESTA
   const etiqueta = `clasificación (${config.modelo})`
@@ -205,7 +219,7 @@ async function leer(notas: NotaDelCaso[], config: ConfigModelo): Promise<Respues
       etiqueta,
       // La salud mide el recorrido de los medios: si falla el segundo modelo, la corrida sigue siendo buena.
       salud: null,
-      aceptar: contenido => parsearJsonLLM(contenido).ok,
+      aceptar: contenido => interpretar(contenido).ok,
       ejecutar: () =>
         cliente.chat.completions.create({
           model: config.modelo,
@@ -218,14 +232,12 @@ async function leer(notas: NotaDelCaso[], config: ConfigModelo): Promise<Respues
           ...(parametrosExtraLLM(config) as object),
         }),
     })
-    if (!respuesta.ok) return SIN_RESPUESTA
-    const json = parsearJsonLLM(respuesta.contenido)
-    const lectura = json.ok ? validarLectura(json.valor) : json
-    if (!lectura.ok) {
-      console.log(`⚠️ ${etiqueta}: ${lectura.errores.join('; ')}`)
-      return { respondio: true, lectura: null }
+    if (!respuesta.ok) {
+      // Contestó siempre algo inservible: es una duda sobre el caso, no una caída del proveedor.
+      return { respondio: respuesta.motivo === 'contenido no usable', lectura: null }
     }
-    return { respondio: true, lectura: lectura.valor }
+    const lectura = interpretar(respuesta.contenido)
+    return { respondio: true, lectura: lectura.ok ? lectura.valor : null }
   } catch (error) {
     console.log(`⚠️ ${etiqueta}: ${String(error).slice(0, 150)}`)
     return SIN_RESPUESTA

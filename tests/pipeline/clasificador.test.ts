@@ -12,7 +12,7 @@ const notas: NotaDelCaso[] = [{
 }]
 
 const lectura = (cambios: Partial<Lectura> = {}): Lectura => ({
-  hechoPuntual: 'si', murio: 'si', intencional: 'si', victimaMujerOTrans: 'si',
+  hechoPuntual: 'si', murio: 'si', intencional: 'si', victimaMujerOTrans: 'si', acusadoVaron: 'si',
   categoria: 'femicidio',
   evidencia: 'había denunciado a su expareja por violencia de genero',
   confianza: 90,
@@ -29,6 +29,16 @@ describe('decidir', () => {
 
   test('no hay femicidio si la víctima no es mujer o trans', () => {
     assert.equal(resultado({ victimaMujerOTrans: 'no' }, { victimaMujerOTrans: 'no_se_sabe' }).resultado, 'en_duda')
+  })
+
+  test('si la acusada es una mujer es homicidio, no femicidio', () => {
+    const d = resultado({ acusadoVaron: 'no' }, { acusadoVaron: 'no', categoria: 'homicidio_doloso' })
+    assert.equal(d.resultado === 'homicidio' && d.categoria, 'homicidio_doloso')
+    // Las lecturas no coinciden en quién es el acusado: queda en duda.
+    assert.equal(resultado({ acusadoVaron: 'no' }, { acusadoVaron: 'si' }).resultado, 'en_duda')
+    // Sin acusado identificado puede ser femicidio igual.
+    const sinAcusado = resultado({ acusadoVaron: 'no_se_sabe' }, { acusadoVaron: 'no_se_sabe' })
+    assert.equal(sinAcusado.resultado === 'homicidio' && sinAcusado.categoria, 'femicidio')
   })
 
   test('una frase inventada, una confianza baja o una lectura que falta dejan el caso en duda', () => {
@@ -71,7 +81,7 @@ test('evidenciaReal ignora tildes y comillas pero no acepta frases sueltas', () 
 
 test('validarLectura rechaza valores fuera de la lista', () => {
   const base = {
-    hecho_puntual: 'si', murio: 'si', intencional: 'si', victima_mujer_o_trans: 'no',
+    hecho_puntual: 'si', murio: 'si', intencional: 'si', victima_mujer_o_trans: 'no', acusado_varon: 'si',
     categoria: 'homicidio_doloso', evidencia: 'texto', confianza: 90,
   }
   assert.equal(validarLectura(base).ok, true)
