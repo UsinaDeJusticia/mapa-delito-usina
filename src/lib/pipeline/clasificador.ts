@@ -73,7 +73,7 @@ Respondé cada punto:
   4. "homicidio_en_ocasion_de_robo": la mataron para robarle o durante un robo.
   5. "homicidio_vinculado_al_narcotrafico": sicarios, bandas o venta de drogas, dicho por la nota.
   6. "homicidio_doloso": cualquier otro (pelea, venganza, familiar, motivo desconocido).
-- "evidencia": copiá textual, sin cambiar nada, la frase de la nota que mejor justifica tu respuesta (entre 5 y 40 palabras).
+- "evidencia": copiá textual, sin cambiar nada, la frase de la nota que mejor justifica tu respuesta (entre 5 y 40 palabras). Si "intencional" es "si", tiene que ser la que cuenta el ataque o de qué se acusa a alguien; si no hay ninguna, "intencional" es "no_se_sabe".
 - "confianza": 0 a 100.
 
 Respondé un solo objeto JSON para todo el caso, aunque haya varias notas (nunca una lista), con esta forma, eligiendo un valor en cada campo:

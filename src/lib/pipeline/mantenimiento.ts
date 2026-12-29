@@ -190,7 +190,7 @@ export async function clasificarCasos(
       titulo: n.titulo,
       texto: textos?.get(n.url) ?? n.resumen ?? '',
     }))
-    const { decision, respondieron } = await clasificar(notas)
+    const { decision, lecturas, respondieron } = await clasificar(notas)
 
     // Un modelo que no contestó no es una duda sobre el caso: no se anota y se
     // reintenta en la próxima corrida.
@@ -208,6 +208,11 @@ export async function clasificarCasos(
     conteo[decision.resultado]++
     const etiqueta = decision.resultado === 'homicidio' ? decision.categoria : decision.resultado
     log('🏷️', `${etiqueta} (${decision.confianza}%, ${decision.motivo}): ${notas[0].titulo.slice(0, 70)}`)
+    if (dryRun) {
+      // En un ensayo se muestra en qué se apoyó cada lectura, para poder revisarla.
+      for (const n of notas.slice(1)) log('  📰', `${n.medio}: ${n.titulo.slice(0, 120)}`)
+      for (const l of lecturas) log('  💬', l ? `${l.categoria} | intencional: ${l.intencional} | «${l.evidencia.slice(0, 250)}»` : 'sin lectura válida')
+    }
   }
 
   const casos = await casosPendientes(prisma, maxCasos)
