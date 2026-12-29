@@ -64,7 +64,7 @@ Clasificá el hecho que la nota informa, no otro crimen que recuerde como antece
 
 Respondé cada punto:
 - "hecho_puntual": "si" solo si se trata de un hecho concreto ocurrido en Argentina. "no" si es un balance o una estadística de varios casos (aunque cuente alguno), opinión, ficción u otro país.
-- "mismo_hecho": "no" solo si alguna nota trata de una víctima claramente distinta (otro nombre, otro sexo u otro crimen). "si" en los demás casos: detalles que varían, un dato que falta, una declaración del acusado o un balance que también menciona este hecho no lo hacen otro caso.
+- "mismo_hecho": compará nota por nota quién murió y cómo. "no" si dos notas cuentan la muerte de personas distintas, aunque sea en la misma ciudad y las dos sean mujeres (por ejemplo, una joven que cayó de un puente y el femicidio de otra con nombre propio). "si" si es la misma muerte: que varíen los detalles, falte el nombre, declare el acusado o una nota de balance nombre también otros casos no la hace otra.
 - "murio": si la víctima falleció. Un herido grave es "no".
 - "intencional": "si" cuando alguien atacó a la víctima (golpes, arma, fuego, asfixia, atropello a propósito), aunque la pelea fuera por algo menor o el acusado diga que no quiso matarla. Accidente, siniestro vial, suicidio o muerte natural: "no". Muerte dudosa, cuerpo hallado sin causa o autopsia pendiente: "no_se_sabe". No prueban un ataque que la familia pida justicia o sospeche, que intervenga la fiscalía de homicidios ni que se active el protocolo de femicidio, que se aplica a toda muerte violenta de una mujer.
 - "victima_mujer_o_trans": si la persona asesinada es mujer, niña, travesti o trans. Mirá a la víctima, no al acusado, aunque él también haya muerto.
