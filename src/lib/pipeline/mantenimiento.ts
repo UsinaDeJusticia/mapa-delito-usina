@@ -202,7 +202,7 @@ export async function clasificarCasos(
     if (dryRun) {
       // En un ensayo se muestra en qué se apoyó cada lectura, para poder revisarla.
       for (const n of notas.slice(1)) log('  📰', `${n.medio}: ${n.titulo.slice(0, 120)}`)
-      for (const l of lecturas) log('  💬', l ? `${l.categoria} | intencional: ${l.intencional} | «${l.evidencia.slice(0, 250)}»` : 'sin lectura válida')
+      for (const l of lecturas) log('  💬', l ? `${l.categoria} | intencional: ${l.intencional} | mismo hecho: ${l.mismoHecho} | «${l.evidencia.slice(0, 250)}»` : 'sin lectura válida')
     }
   }
   return conteo
