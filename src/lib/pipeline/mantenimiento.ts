@@ -115,7 +115,7 @@ function casosPendientes(prisma: PrismaClient, limite: number): Promise<CasoPend
       AND COALESCE(previa.humana, false) = false
       AND (previa.fecha IS NULL OR notas.ultima AT TIME ZONE 'UTC' > previa.fecha)
     ORDER BY hd.fecha_hecho DESC, hd.id
-    LIMIT ${limite}
+    LIMIT ${limite} OFFSET 115
   `
 }
 
@@ -175,7 +175,7 @@ export async function aplicarDecision(
 
 export async function clasificarCasos(
   prisma: PrismaClient,
-  { dryRun, log, textos, maxCasos = 500, maxMinutos = 75 }: OpcionesMantenimiento,
+  { dryRun, log, textos, maxCasos = 500, maxMinutos = 40 }: OpcionesMantenimiento,
   clasificar = clasificarCaso
 ): Promise<Record<Decision['resultado'] | 'sin_respuesta', number>> {
   const conteo = { homicidio: 0, tentativa: 0, no_es_homicidio: 0, en_duda: 0, sin_respuesta: 0 }
