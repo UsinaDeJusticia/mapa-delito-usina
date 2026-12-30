@@ -54,7 +54,6 @@ export type Decision =
   | { resultado: 'no_es_homicidio'; confianza: number; motivo: string }
   | { resultado: 'en_duda'; confianza: number; motivo: string }
 
-export const CONFIANZA_MINIMA = 80
 const MAX_NOTAS = 5
 const MAX_CHARS_NOTA = 4000
 
@@ -77,7 +76,7 @@ Respondé cada punto:
   5. "homicidio_vinculado_al_narcotrafico": sicarios, bandas o venta de drogas, dicho por la nota.
   6. "homicidio_doloso": cualquier otro (pelea, venganza, familiar, motivo desconocido).
 - "evidencia": copiá textual, sin cambiar nada, la frase de la nota que mejor justifica tu respuesta (entre 5 y 40 palabras). Si "intencional" es "si", tiene que ser la que cuenta el ataque o de qué se acusa a alguien; si no hay ninguna, "intencional" es "no_se_sabe".
-- "confianza": 0 a 100.
+- "confianza": 0 a 100, cuánto respaldan las notas tus respuestas, no cuán probable es que sea un homicidio. Responder "no_se_sabe" porque la nota no lo aclara puede tener confianza alta.
 
 Respondé un solo objeto JSON para todo el caso, aunque haya varias notas (nunca una lista), con esta forma, eligiendo un valor en cada campo:
 {"hecho_puntual":"si|no|no_se_sabe","mismo_hecho":"si|no|no_se_sabe","murio":"si|no|no_se_sabe","intencional":"si|no|no_se_sabe","victima_mujer_o_trans":"si|no|no_se_sabe","acusado_varon":"si|no|no_se_sabe","categoria":"una de las seis","evidencia":"frase textual","confianza":0-100}`
@@ -155,7 +154,15 @@ export function esBalance(notas: NotaDelCaso[]): boolean {
 const sinFemicidioDeMujer = (l: Lectura): Lectura =>
   l.categoria === 'femicidio' && l.acusadoVaron === 'no' ? { ...l, categoria: 'homicidio_doloso' } : l
 
-/** Reglas fijas sobre las dos lecturas. Ante cualquier desacuerdo importante, duda. */
+/**
+ * Reglas fijas sobre las dos lecturas. "En duda" quiere decir que no está claro
+ * que haya sido un homicidio, y el caso no se muestra en el mapa. Si solo se
+ * duda del motivo o de que sea femicidio, es un homicidio y se muestra.
+ *
+ * La confianza se guarda pero no decide: es un número que el modelo se pone a sí
+ * mismo. Con un mínimo de 80, quedaban en duda homicidios que las dos lecturas
+ * daban por ciertos (medido el 29/12/2026: 50 de 53 dudas salían de ahí).
+ */
 export function decidir(primera: Lectura | null, segunda: Lectura | null, notas: NotaDelCaso[]): Decision {
   const duda = (motivo: string): Decision => ({ resultado: 'en_duda', confianza: 0, motivo })
   if (!primera || !segunda) return duda('faltó una de las dos lecturas')
@@ -167,7 +174,6 @@ export function decidir(primera: Lectura | null, segunda: Lectura | null, notas:
 
   if (notas.length > 1 && ambas(l => l.mismoHecho === 'no')) return duda('las notas mezclan casos distintos')
   if (!ambas(l => evidenciaReal(l.evidencia, notas))) return duda('la frase citada no está en las notas')
-  if (confianza < CONFIANZA_MINIMA) return duda(`confianza baja (${confianza})`)
 
   if (ambas(l => l.hechoPuntual === 'no')) {
     return { resultado: 'no_es_homicidio', confianza, motivo: 'no es un hecho puntual en Argentina' }
@@ -182,17 +188,17 @@ export function decidir(primera: Lectura | null, segunda: Lectura | null, notas:
   if (ambas(l => l.murio === 'no')) return { resultado: 'tentativa', confianza, motivo: 'la víctima no murió' }
   if (!ambas(l => l.murio === 'si')) return duda('no está claro que la víctima haya muerto')
 
+  const sinMotivo = (motivo: string): Decision => ({ resultado: 'homicidio', categoria: 'homicidio_doloso', confianza, motivo })
   const esFemicidio = (l: Lectura) => l.categoria === 'femicidio'
-  if (lecturas.some(esFemicidio)) {
-    if (!ambas(esFemicidio)) return duda('una sola lectura lo considera femicidio')
-    if (!lecturas.some(l => l.victimaMujerOTrans === 'si')) return duda('femicidio sin víctima mujer o trans')
+  if (ambas(esFemicidio) && !lecturas.some(l => l.victimaMujerOTrans === 'si')) {
+    return sinMotivo('femicidio sin víctima mujer o trans')
   }
   const esAgresor = (l: Lectura) => l.categoria === 'muerte_de_presunto_agresor'
   if (lecturas.some(esAgresor) && !ambas(esAgresor)) return duda('una sola lectura dice que murió el agresor')
 
   // Coinciden en que fue un homicidio pero no en el motivo: se confirma sin motivo.
   if (a.categoria !== b.categoria) {
-    return { resultado: 'homicidio', categoria: 'homicidio_doloso', confianza, motivo: 'motivo sin determinar' }
+    return sinMotivo(lecturas.some(esFemicidio) ? 'una sola lectura lo considera femicidio' : 'motivo sin determinar')
   }
   return { resultado: 'homicidio', categoria: a.categoria, confianza, motivo: 'las dos lecturas coinciden' }
 }

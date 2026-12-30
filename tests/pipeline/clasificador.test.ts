@@ -21,21 +21,23 @@ const lectura = (cambios: Partial<Lectura> = {}): Lectura => ({
 const resultado = (a: Partial<Lectura>, b: Partial<Lectura>) => decidir(lectura(a), lectura(b), notas)
 
 describe('decidir', () => {
-  test('confirma el femicidio solo si las dos lecturas coinciden', () => {
+  const categoria = (d: ReturnType<typeof decidir>) => (d.resultado === 'homicidio' ? d.categoria : d.resultado)
+
+  test('confirma el femicidio solo si las dos lecturas coinciden; si no, es homicidio', () => {
     const d = decidir(lectura(), lectura({ confianza: 85 }), notas)
     assert.deepEqual([d.resultado, d.resultado === 'homicidio' && d.categoria, d.confianza], ['homicidio', 'femicidio', 85])
-    assert.equal(resultado({}, { categoria: 'homicidio_doloso' }).resultado, 'en_duda')
+    assert.equal(categoria(resultado({}, { categoria: 'homicidio_doloso' })), 'homicidio_doloso')
   })
 
   test('no hay femicidio si la víctima no es mujer o trans', () => {
-    assert.equal(resultado({ victimaMujerOTrans: 'no' }, { victimaMujerOTrans: 'no_se_sabe' }).resultado, 'en_duda')
+    assert.equal(categoria(resultado({ victimaMujerOTrans: 'no' }, { victimaMujerOTrans: 'no_se_sabe' })), 'homicidio_doloso')
   })
 
   test('si la acusada es una mujer es homicidio, no femicidio', () => {
     const d = resultado({ acusadoVaron: 'no' }, { acusadoVaron: 'no', categoria: 'homicidio_doloso' })
     assert.equal(d.resultado === 'homicidio' && d.categoria, 'homicidio_doloso')
-    // Las lecturas no coinciden en quién es el acusado: queda en duda.
-    assert.equal(resultado({ acusadoVaron: 'no' }, { acusadoVaron: 'si' }).resultado, 'en_duda')
+    // Las lecturas no coinciden en quién es el acusado: homicidio, sin afirmar que es femicidio.
+    assert.equal(categoria(resultado({ acusadoVaron: 'no' }, { acusadoVaron: 'si' })), 'homicidio_doloso')
     // Sin acusado identificado puede ser femicidio igual.
     const sinAcusado = resultado({ acusadoVaron: 'no_se_sabe' }, { acusadoVaron: 'no_se_sabe' })
     assert.equal(sinAcusado.resultado === 'homicidio' && sinAcusado.categoria, 'femicidio')
@@ -49,10 +51,14 @@ describe('decidir', () => {
     assert.equal(decidir(lectura(), lectura(), dos).resultado, 'homicidio')
   })
 
-  test('una frase inventada, una confianza baja o una lectura que falta dejan el caso en duda', () => {
+  test('una frase inventada o una lectura que falta dejan el caso en duda', () => {
     assert.equal(resultado({ evidencia: 'la mató con un arma de fuego' }, {}).resultado, 'en_duda')
-    assert.equal(resultado({ confianza: 79 }, {}).resultado, 'en_duda')
     assert.equal(decidir(lectura(), null, notas).resultado, 'en_duda')
+  })
+
+  test('la confianza no pesa más que dos respuestas iguales', () => {
+    assert.equal(categoria(resultado({ confianza: 68 }, { confianza: 78 })), 'femicidio')
+    assert.equal(resultado({ intencional: 'no', confianza: 10 }, { intencional: 'no', confianza: 40 }).resultado, 'no_es_homicidio')
   })
 
   test('si coinciden en el homicidio pero no en el motivo, se confirma sin motivo', () => {
