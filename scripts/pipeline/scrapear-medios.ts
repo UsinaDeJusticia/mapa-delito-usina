@@ -1488,3 +1488,6 @@ main()
     cerrarBrowser()
     await prisma.$disconnect()
   })
+  // Sin esto, una conexión que el proveedor del LLM dejó colgada mantiene vivo el
+  // proceso: el 30/12/2026 una corrida terminada siguió abierta una hora.
+  .finally(() => process.exit())
