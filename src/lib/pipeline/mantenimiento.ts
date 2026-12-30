@@ -81,13 +81,19 @@ const FALLOS_PARA_CORTAR = CASOS_A_LA_VEZ + 3
 
 interface CasoPendiente {
   id: string
+  frenado: boolean
   notas: Array<{ medio: string; titulo: string; resumen: string | null; url: string }>
 }
 
 /** Casos sin revisión humana que nunca se clasificaron, o que tienen una nota nueva desde entonces. */
 function casosPendientes(prisma: PrismaClient, limite: number): Promise<CasoPendiente[]> {
   return prisma.$queryRaw<CasoPendiente[]>`
-    SELECT hd.id, notas.lista AS notas
+    SELECT hd.id, notas.lista AS notas,
+      (hd.requiere_revision AND EXISTS (
+        SELECT 1 FROM hechos_delictivos otro
+        WHERE otro.id <> hd.id AND otro.es_agregado = false
+          AND otro.ubicacion_id = hd.ubicacion_id
+          AND otro.fecha_hecho BETWEEN hd.fecha_hecho - 3 AND hd.fecha_hecho + 3)) AS frenado
     FROM hechos_delictivos hd
     JOIN fuentes f ON f.id = hd.fuente_id AND f.tipo = 'PERIODISTICA'
     JOIN tipos_delito td ON td.id = hd.tipo_delito_id
@@ -169,7 +175,7 @@ export async function aplicarDecision(
 
 export async function clasificarCasos(
   prisma: PrismaClient,
-  { dryRun, log, textos, maxCasos = 120, maxMinutos = 25 }: OpcionesMantenimiento,
+  { dryRun, log, textos, maxCasos = 500, maxMinutos = 75 }: OpcionesMantenimiento,
   clasificar = clasificarCaso
 ): Promise<Record<Decision['resultado'] | 'sin_respuesta', number>> {
   const conteo = { homicidio: 0, tentativa: 0, no_es_homicidio: 0, en_duda: 0, sin_respuesta: 0 }
@@ -209,6 +215,7 @@ export async function clasificarCasos(
     const etiqueta = decision.resultado === 'homicidio' ? decision.categoria : decision.resultado
     log('🏷️', `${etiqueta} (${decision.confianza}%, ${decision.motivo}): ${notas[0].titulo.slice(0, 70)}`)
     if (dryRun) {
+      log('🆔', `${caso.id} ${etiqueta} frenado=${caso.frenado}`)
       // En un ensayo se muestra en qué se apoyó cada lectura, para poder revisarla.
       for (const n of notas.slice(1)) log('  📰', `${n.medio}: ${n.titulo.slice(0, 120)}`)
       for (const l of lecturas) log('  💬', l ? `${l.categoria} | intencional: ${l.intencional} | mismo hecho: ${l.mismoHecho} | «${l.evidencia.slice(0, 250)}»` : 'sin lectura válida')
