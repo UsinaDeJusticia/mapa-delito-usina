@@ -36,7 +36,7 @@ export async function GET() {
         td.nombre AS tipo_delito,
         td.codigo_snic,
         COALESCE(hd.femicidio, '') = 'Si' AS femicidio,
-        NULLIF(clasif.categoria, 'en_duda') AS categoria,
+        clasif.categoria,
         COALESCE(u.fuente_ubicacion, '') = 'georef:provincia' AS ubicacion_aproximada
       FROM hechos_delictivos hd
       LEFT JOIN coberturas_mediaticas cm ON cm.hecho_delictivo_id = hd.id
@@ -57,7 +57,9 @@ export async function GET() {
         -- Fuera los descartados. Manda la última revisión humana; si no hubo, la
         -- última clasificación automática. Se mira solo la última a propósito:
         -- un caso marcado 'no_es_homicidio' y después corregido vuelve al mapa.
-        AND COALESCE(clasif.categoria, '') <> 'no_es_homicidio'
+        -- 'en_duda' = no está claro que haya sido un homicidio: tampoco se muestra
+        -- hasta que una nota nueva o una persona lo aclare.
+        AND COALESCE(clasif.categoria, '') NOT IN ('no_es_homicidio', 'en_duda')
         -- Código SNIC 0 = "Muerte violenta en investigación": cuerpos hallados
         -- sin causa determinada. Se guardan y van a la cola de revisión, pero
         -- no se muestran en el mapa público hasta que se confirme que son un

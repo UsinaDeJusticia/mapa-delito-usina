@@ -14,6 +14,10 @@ test('/api/mapa/hechos-medios excluye los casos con requiere_revision', () => {
   assert.match(RUTA, /AND\s+hd\.requiere_revision\s*=\s*false/)
 })
 
+test('/api/mapa/hechos-medios excluye los casos descartados o en duda', () => {
+  assert.match(RUTA, /COALESCE\(clasif\.categoria, ''\) NOT IN \('no_es_homicidio', 'en_duda'\)/)
+})
+
 test('clasificar en /admin/revisiones limpia requiere_revision, así el pin aparece', () => {
   const limpia = REVISIONES.match(/requiere_revision\s*=\s*false/g) ?? []
   assert.ok(limpia.length >= 2, 'ambas ramas del POST (homicidio / no es homicidio) deben limpiar el flag')
