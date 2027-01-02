@@ -344,3 +344,39 @@ describe('formatearUso', () => {
     assert.ok(!linea.includes('victima'), 'el contenido crudo no debería ir en el log de éxito')
   })
 })
+
+test('una respuesta que nunca termina se corta y se reintenta', async () => {
+  let intentos = 0
+  let cortada = false
+  const r = await obtenerContenidoLLM({
+    etiqueta: 'prueba', salud: null, intentos: 2, maximoMs: 20,
+    dormir: async () => {}, registrar: () => {},
+    ejecutar: corte => {
+      if (++intentos === 2) return Promise.resolve({ choices: [{ message: { content: 'ok' } }] })
+      corte.addEventListener('abort', () => { cortada = true })
+      return new Promise(() => {})
+    },
+  })
+  assert.equal(r.ok, true)
+  assert.equal(cortada, true)
+})
+
+test('un límite de uso agotado no se reintenta; un 429 pasajero sí', async () => {
+  const con = async (espera: string) => {
+    let llamadas = 0
+    const r = await obtenerContenidoLLM({
+      etiqueta: 'prueba',
+      salud: null,
+      dormir: async () => {},
+      registrar: () => {},
+      ejecutar: async () => {
+        llamadas++
+        throw Object.assign(new Error('429'), { status: 429, headers: new Headers({ 'retry-after': espera }) })
+      },
+    })
+    assert.equal(r.ok, false)
+    return llamadas
+  }
+  assert.equal(await con('114170'), 1)
+  assert.ok((await con('2')) > 1)
+})

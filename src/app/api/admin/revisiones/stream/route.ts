@@ -91,6 +91,7 @@ export async function GET(req: NextRequest) {
             ) cm ON true
             LEFT JOIN ubicaciones u ON hd.ubicacion_id = u.id
             WHERE rp.id > ${ultimoId}
+              AND rp.clasificacion_humana IS NOT NULL
             ORDER BY rp.id ASC
             LIMIT 100
           `

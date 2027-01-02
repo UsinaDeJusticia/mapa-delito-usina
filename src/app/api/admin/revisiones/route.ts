@@ -85,7 +85,9 @@ export async function GET(req: NextRequest) {
     LEFT JOIN tipos_delito td ON hd.tipo_delito_id = td.id
     WHERE hd.confianza = 'PRELIMINAR'
       AND NOT EXISTS (
-        SELECT 1 FROM revisiones_pipeline rp WHERE rp.hecho_id = hd.id
+        SELECT 1 FROM revisiones_pipeline rp
+        WHERE rp.hecho_id = hd.id
+          AND (rp.clasificacion_humana IS NOT NULL OR rp.clasificacion_llm = 'no_es_homicidio')
       )
     ORDER BY hd.created_at DESC
     LIMIT ${limite} OFFSET ${offset}
@@ -96,7 +98,9 @@ export async function GET(req: NextRequest) {
     FROM hechos_delictivos hd
     WHERE hd.confianza = 'PRELIMINAR'
       AND NOT EXISTS (
-        SELECT 1 FROM revisiones_pipeline rp WHERE rp.hecho_id = hd.id
+        SELECT 1 FROM revisiones_pipeline rp
+        WHERE rp.hecho_id = hd.id
+          AND (rp.clasificacion_humana IS NOT NULL OR rp.clasificacion_llm = 'no_es_homicidio')
       )
   `
 
@@ -162,6 +166,7 @@ export async function GET(req: NextRequest) {
     ) cm ON true
     LEFT JOIN ubicaciones u ON hd.ubicacion_id = u.id
     WHERE rp.revisado_at >= NOW() - INTERVAL '48 hours'
+      AND rp.clasificacion_humana IS NOT NULL
     ORDER BY rp.hecho_id, rp.revisado_at DESC
     LIMIT 50
   `
@@ -341,6 +346,7 @@ export async function PATCH(req: NextRequest) {
       WHERE id = (
         SELECT id FROM revisiones_pipeline
         WHERE hecho_id = ${hecho_id}
+          AND clasificacion_humana IS NOT NULL
         ORDER BY revisado_at DESC
         LIMIT 1
       )

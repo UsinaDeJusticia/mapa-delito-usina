@@ -59,16 +59,12 @@ describe('los pines del mapa se filtran por la ÚLTIMA revisión', () => {
   const src = leer('src/app/api/mapa/hechos-medios/route.ts')
   const codigo = sinComentarios(src)
 
-  test('usa DISTINCT ON para quedarse con la revisión más reciente', () => {
+  test('toma una sola revisión por caso: la humana antes que la automática, y la más reciente', () => {
     assert.match(
       codigo,
-      /DISTINCT ON\s*\(\s*rp\.hecho_id\s*\)/,
+      /WHERE rp\.hecho_id = hd\.id\s+ORDER BY \(rp\.clasificacion_humana IS NOT NULL\) DESC, rp\.revisado_at DESC\s+LIMIT 1/,
       'sin esto, una corrección posterior no reemplaza la clasificación vieja'
     )
-  })
-
-  test('ordena por revisado_at DESC, que es lo que hace correcto al DISTINCT ON', () => {
-    assert.match(codigo, /ORDER BY\s+rp\.hecho_id,\s*rp\.revisado_at DESC/)
   })
 
   test('ya no hay un NOT EXISTS ingenuo contra cualquier revisión', () => {
@@ -157,7 +153,7 @@ describe('guarda genérica: ninguna ruta del mapa cuenta microdatos sin filtrar 
   }
 
   for (const ruta of rutas(DIR)) {
-    const rel = path.relative(RAIZ, ruta)
+    const rel = path.relative(RAIZ, ruta).split(path.sep).join('/')
     const codigo = sinComentarios(readFileSync(ruta, 'utf-8'))
     const agregado = codigo.split(/es_agregado\s*=\s*false/).length - 1
     if (agregado === 0) continue

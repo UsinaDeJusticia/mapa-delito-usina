@@ -114,12 +114,13 @@ export function headersPara(config: ConfigModelo, consumidor: string): Record<st
  * @param titulo Nombre del consumidor. Es la clave de la sesión de OpenCode Go
  *               y el header de atribución X-Title de OpenRouter.
  * @param opciones.fetch Inyectable para testear sin red.
+ * @param opciones.config Otro modelo que el activo (la segunda lectura del clasificador).
  */
 export function crearClienteLLM(
   titulo: string,
-  opciones: { fetch?: typeof fetch } = {}
+  opciones: { fetch?: typeof fetch; config?: ConfigModelo } = {}
 ): { cliente: OpenAI; config: ConfigModelo } {
-  const config = getConfigActiva()
+  const config = opciones.config ?? getConfigActiva()
   const envVar = ENV_API_KEY[config.proveedor]
   const apiKey = envVar ? (process.env[envVar] ?? '') : 'ollama'
 
@@ -131,6 +132,10 @@ export function crearClienteLLM(
     baseURL,
     apiKey,
     defaultHeaders: headersPara(config, titulo),
+    // Los reintentos los hace obtenerContenidoLLM. Los del SDK obedecen el
+    // `retry-after` del proveedor sin tope: con el límite semanal de OpenCode Go
+    // agotado pide esperar más de un día, y la corrida quedaba colgada.
+    maxRetries: 0,
     ...(timeoutMs() ? { timeout: timeoutMs() } : {}),
     ...(opciones.fetch ? { fetch: opciones.fetch } : {}),
   })
@@ -206,7 +211,7 @@ export async function verificarProveedorLLM(
         max_tokens: 16,
         ...(extra as object),
       },
-      { timeout: 120_000, maxRetries: 1 }
+      { timeout: 120_000 }
     )
 
   const extra = parametrosExtraLLM(config)

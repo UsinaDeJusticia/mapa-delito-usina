@@ -89,7 +89,7 @@ export async function GET() {
         COUNT(DISTINCT hd.id) AS total_pipeline,
         COUNT(DISTINCT hd.id) FILTER (WHERE hd.confianza = 'VERIFICADO') AS verificados,
         COUNT(DISTINCT hd.id) FILTER (WHERE hd.confianza = 'PRELIMINAR') AS preliminares,
-        COUNT(DISTINCT rp.hecho_id) AS revisados
+        COUNT(DISTINCT rp.hecho_id) FILTER (WHERE rp.clasificacion_humana IS NOT NULL) AS revisados
       FROM hechos_delictivos hd
       JOIN fuentes f ON f.id = hd.fuente_id AND f.tipo = 'PERIODISTICA'
       LEFT JOIN revisiones_pipeline rp ON rp.hecho_id = hd.id
@@ -104,7 +104,9 @@ export async function GET() {
       WHERE hd.confianza = 'PRELIMINAR'
         AND hd.es_agregado = false
         AND NOT EXISTS (
-          SELECT 1 FROM revisiones_pipeline rp WHERE rp.hecho_id = hd.id
+          SELECT 1 FROM revisiones_pipeline rp
+          WHERE rp.hecho_id = hd.id
+            AND (rp.clasificacion_humana IS NOT NULL OR rp.clasificacion_llm = 'no_es_homicidio')
         )
     `,
     ])

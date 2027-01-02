@@ -21,6 +21,7 @@
     "test:catalogo": "python3 -m unittest discover -s tests/ingesta -p 'test_*.py'",
     "pipeline:dry": "cross-env PIPELINE_DRY_RUN=true tsx scripts/pipeline/scrapear-medios.ts",
     "pipeline:run": "cross-env PIPELINE_DRY_RUN=false tsx scripts/pipeline/scrapear-medios.ts",
+    "pipeline:clasificar": "tsx scripts/pipeline/clasificar-casos.ts",
     "pipeline:medio": "tsx scripts/pipeline/scrapear-medios.ts --medio=",
     "pipeline:infobae": "tsx scripts/pipeline/scrapear-medios.ts --medio=infobae",
     "pipeline:rosario3": "tsx scripts/pipeline/scrapear-medios.ts --medio=rosario3",

@@ -11,6 +11,7 @@
  * 5. Deduplicador determina si es hecho nuevo o cobertura existente
  * 6. API Georef normaliza ubicaciones
  * 7. Se inserta en Neon con confianza PRELIMINAR
+ * 8. Al final, dos modelos clasifican los casos nuevos (mantenimiento.ts)
  *
  * Uso:
  *   npx tsx scripts/pipeline/scrapear-medios.ts
@@ -61,6 +62,8 @@ import {
   parsearJsonLLM,
   validarLinksIdentificados,
 } from '../../src/lib/pipeline/schemas-llm'
+import { crearGeorreferenciador } from '../../src/lib/pipeline/georreferenciar'
+import { mantenerCasos } from '../../src/lib/pipeline/mantenimiento'
 import { describirErrorProveedor, saludLLM } from '../../src/lib/pipeline/salud-llm'
 import {
   describirAlcance,
@@ -652,89 +655,15 @@ async function scrapearMedio(
 // GEORREFERENCIACIÓN
 // ════════════════════════════════════════════
 
-const GEOREF = 'https://apis.datos.gob.ar/georef/api'
-
-interface Georreferencia {
-  provinciaId: string
-  latitud: number
-  longitud: number
-  /** Nombre oficial del departamento si se encontró; null si quedó a nivel provincia. */
-  departamento: string | null
-  precision: 'georef:departamento' | 'georef:provincia'
-}
-
-/**
- * GET a Georef con timeout y chequeo de estado. Antes era un fetch pelado: sin
- * timeout (una API lenta colgaba la corrida) y sin mirar `res.ok` (un 429 o un
- * 5xx terminaba en un `.json()` que explotaba después de haber pagado la
- * extracción de la nota).
- */
-async function georefJson<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) })
-    if (!res.ok) {
-      log('⚠️', `Georef respondió ${res.status} para ${url.slice(0, 100)}`)
-      return null
-    }
-    return (await res.json()) as T
-  } catch (error) {
-    log('⚠️', `Georef no respondió: ${String(error).slice(0, 100)}`)
-    return null
-  }
-}
-
-/** Las provincias son 24: se consultan una vez por corrida, no dos por noticia. */
-const cacheProvincias = new Map<string, { id: string; lat: number; lon: number } | null>()
-
-async function georreferenciar(
-  provincia: string | null,
-  ciudad: string | null,
-): Promise<Georreferencia | null> {
-  if (!provincia) return null
-
-  const claveProvincia = provincia.trim().toLowerCase()
-  let prov = cacheProvincias.get(claveProvincia)
-  if (prov === undefined) {
-    const data = await georefJson<{ provincias?: Array<{ id: string; centroide?: { lat: number; lon: number } }> }>(
-      `${GEOREF}/provincias?nombre=${encodeURIComponent(provincia)}&max=1`
-    )
-    const p = data?.provincias?.[0]
-    prov = p?.centroide ? { id: p.id, lat: p.centroide.lat, lon: p.centroide.lon } : null
-    // Un fallo de red no se cachea: la próxima noticia puede tener más suerte.
-    if (data) cacheProvincias.set(claveProvincia, prov)
-  }
-  if (!prov) return null
-
-  // Si hay ciudad, buscar departamento para mejor precisión
-  if (ciudad) {
-    const data = await georefJson<{ departamentos?: Array<{ nombre: string; centroide?: { lat: number; lon: number } }> }>(
-      `${GEOREF}/departamentos?nombre=${encodeURIComponent(ciudad)}&provincia=${prov.id}&max=1`
-    )
-    const dep = data?.departamentos?.[0]
-    if (dep?.centroide) {
-      return {
-        provinciaId: prov.id,
-        latitud: dep.centroide.lat,
-        longitud: dep.centroide.lon,
-        departamento: dep.nombre,
-        precision: 'georef:departamento',
-      }
-    }
-  }
-
-  // Fallback: centroide de la provincia
-  return {
-    provinciaId: prov.id,
-    latitud: prov.lat,
-    longitud: prov.lon,
-    departamento: null,
-    precision: 'georef:provincia',
-  }
-}
+/** Compartido por toda la corrida: guarda las respuestas de Georef. */
+const georreferenciar = crearGeorreferenciador()
 
 // ════════════════════════════════════════════
 // PROCESAMIENTO DE UNA NOTICIA
 // ════════════════════════════════════════════
+
+/** Texto completo de las notas de hoy: el clasificador lo lee al final; la base guarda solo el resumen. */
+const textosDeLaCorrida = new Map<string, string>()
 
 interface ContextoInsercion {
   fuenteId: string
@@ -743,6 +672,8 @@ interface ContextoInsercion {
 
 async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion): Promise<void> {
   const { tipoPorCodigo } = ctx
+
+  textosDeLaCorrida.set(noticia.url, noticia.texto)
 
   // ── Extracción IA ──
   log('🤖', `Extrayendo datos de: ${noticia.titulo.slice(0, 60)}...`)
@@ -849,10 +780,10 @@ async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion
     // CASO A: Hecho nuevo → HechoDelictivo + primera CoberturaMediatica
     log('🆕', `Hecho NUEVO (${dedup.confianza}%): ${noticia.titulo.slice(0, 50)}`)
 
-    // Etiqueta de la ubicación: el departamento oficial si Georef lo encontró;
+    // Etiqueta de la ubicación: el nombre oficial del lugar si Georef lo encontró;
     // si no, la localidad que dio la nota (las coordenadas son las de la
     // provincia, y fuente_ubicacion lo dice).
-    const etiqueta = geo.departamento ?? datos.ubicacion.ciudad ?? null
+    const etiqueta = geo.lugar ?? datos.ubicacion.ciudad ?? null
 
     // Buscar o crear ubicación. La etiqueta entra en la búsqueda: antes se
     // buscaba solo por coordenadas, y como toda nota sin departamento cae en
@@ -962,6 +893,14 @@ async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion
         }
       })
 
+      // Con el nombre guardado, las próximas notas se comparan contra esa víctima.
+      if (datos.nombreVictima) {
+        await tx.hechoDelictivo.updateMany({
+          where: { id: hechoId, nombreVictima: null },
+          data: { nombreVictima: datos.nombreVictima },
+        })
+      }
+
       // Promoción automática a VERIFICADO: 3+ coberturas de 2+ medios.
       //
       // Antes bastaban 3 coberturas cualesquiera, y eso:
@@ -985,9 +924,13 @@ async function procesarNoticia(noticia: NoticiaScrapeada, ctx: ContextoInsercion
       const mediosDistintos = new Set(coberturas.map(c => c.medio)).size
       if (coberturas.length < 3 || mediosDistintos < 2) return false
 
-      // La revisión humana manda: si alguien ya lo clasificó, no se toca.
+      // La revisión humana manda: si alguien ya lo clasificó, no se toca. Tampoco
+      // si la clasificación automática lo descartó (la nota nueva la hace releer).
       const revisiones = await tx.$queryRaw<Array<{ existe: number }>>`
-        SELECT 1 AS existe FROM revisiones_pipeline WHERE hecho_id = ${hechoId} LIMIT 1
+        SELECT 1 AS existe FROM revisiones_pipeline
+        WHERE hecho_id = ${hechoId}
+          AND (clasificacion_humana IS NOT NULL OR clasificacion_llm = 'no_es_homicidio')
+        LIMIT 1
       `
       if (revisiones.length > 0) return false
 
@@ -1168,6 +1111,10 @@ async function main(): Promise<number> {
     motivoFallo = proveedor.motivo
   } else {
     motivoFallo = await recorrerMedios(medios, resultadosMedios)
+    if (!motivoFallo) {
+      cerrarBrowser()
+      await mantenerCasos(prisma, { dryRun: DRY_RUN, log, textos: textosDeLaCorrida })
+    }
   }
 
   // ── Resumen final ──
@@ -1396,3 +1343,6 @@ main()
     cerrarBrowser()
     await prisma.$disconnect()
   })
+  // Sin esto, una conexión que el proveedor del LLM dejó colgada mantiene vivo el
+  // proceso: el 30/12/2026 una corrida terminada siguió abierta una hora.
+  .finally(() => process.exit())

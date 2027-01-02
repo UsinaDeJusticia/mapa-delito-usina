@@ -72,6 +72,9 @@ export interface DatosHechoMedio {
   esVerificado: boolean
   /** Culposo o vial (códigos SNIC 3 y 4): se aclara que no fue intencional. */
   noDoloso?: boolean
+  femicidio?: boolean
+  /** El pin está en el centro de la provincia, no en la localidad. */
+  ubicacionAproximada?: boolean
 }
 
 export function contenidoHechoMedio(
@@ -104,6 +107,17 @@ export function contenidoHechoMedio(
     )
   }
 
+  if (hecho.femicidio) {
+    fila.appendChild(
+      crear(
+        doc,
+        'span',
+        `font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;background:#E8EDF4;color:${USINA_AZUL};`,
+        'Femicidio'
+      )
+    )
+  }
+
   if (hecho.medio) {
     fila.appendChild(crear(doc, 'span', 'font-size:10px;color:#6B7280;', hecho.medio))
   }
@@ -127,6 +141,17 @@ export function contenidoHechoMedio(
   cont.appendChild(
     crear(doc, 'p', 'font-size:11px;color:#6B7280;margin:0;', partes.join(' · '))
   )
+
+  if (hecho.ubicacionAproximada) {
+    cont.appendChild(
+      crear(
+        doc,
+        'p',
+        'font-size:11px;font-style:italic;color:#6B7280;margin:2px 0 0;',
+        'Ubicación aproximada: centro de la provincia'
+      )
+    )
+  }
 
   // ── Tipo de delito ──
   if (hecho.tipo_delito) {

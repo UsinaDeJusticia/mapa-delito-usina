@@ -41,6 +41,13 @@ import { saludLLM, type ErrorProveedor, type MonitorSaludLLM } from './salud-llm
  */
 export const ESTADOS_NO_REINTENTABLES: ReadonlySet<number> = new Set([400, 401, 403, 404, 422])
 
+/** Un 429 que pide esperar más de un minuto es un límite de uso agotado: reintentar no sirve. */
+export function esLimiteAgotado(error: unknown): boolean {
+  if (estadoHttpDeError(error) !== 429) return false
+  const headers = (error as { headers?: unknown }).headers
+  return headers instanceof Headers && Number(headers.get('retry-after')) > 60
+}
+
 /** El SDK de OpenAI adjunta `status` a sus errores HTTP. null si no hubo respuesta. */
 export function estadoHttpDeError(error: unknown): number | null {
   const status = (error as { status?: unknown } | null)?.status
@@ -157,7 +164,12 @@ export function formatearUso(d: DiagnosticoLLM, etiqueta: string): string | null
 
 export interface OpcionesLlamada {
   /** Hace la llamada al proveedor. Se invoca una vez por intento. */
-  ejecutar: () => Promise<unknown>
+  ejecutar: (corte: AbortSignal) => Promise<unknown>
+  /**
+   * Tope por intento. El timeout de la SDK no alcanza: el 29/12/2026 seis
+   * respuestas a medio llegar dejaron una corrida colgada casi dos horas.
+   */
+  maximoMs?: number
   /** Para los logs: la URL de la noticia, o el nombre del medio. */
   etiqueta: string
   /**
@@ -207,6 +219,23 @@ export type ResultadoLlamada =
       errorProveedor?: ErrorProveedor
     }
 
+/** Espera la respuesta como mucho `ms`; después corta el pedido y falla. */
+async function conTope(ejecutar: OpcionesLlamada['ejecutar'], ms: number): Promise<unknown> {
+  const control = new AbortController()
+  let reloj: NodeJS.Timeout | undefined
+  const vencido = new Promise<never>((_, fallar) => {
+    reloj = setTimeout(() => {
+      fallar(new Error(`sin respuesta en ${Math.round(ms / 1000)} s`))
+      control.abort()
+    }, ms)
+  })
+  try {
+    return await Promise.race([ejecutar(control.signal), vencido])
+  } finally {
+    clearTimeout(reloj)
+  }
+}
+
 const dormirReal = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
 /**
@@ -230,6 +259,7 @@ export async function obtenerContenidoLLM({
   registrar = console.error,
   registrarUso,
   salud = saludLLM,
+  maximoMs = 10 * 60_000,
 }: OpcionesLlamada): Promise<ResultadoLlamada> {
   let ultimoMotivo = 'sin intentos'
   let ultimoError: ErrorProveedor | undefined
@@ -237,7 +267,7 @@ export async function obtenerContenidoLLM({
   for (let intento = 1; intento <= intentos; intento++) {
     let diagnostico: DiagnosticoLLM | null = null
     try {
-      const respuesta = await ejecutar()
+      const respuesta = await conTope(ejecutar, maximoMs)
       diagnostico = diagnosticar(respuesta)
       ultimoError = undefined
 
@@ -256,7 +286,7 @@ export async function obtenerContenidoLLM({
       ultimoError = { status: estadoHttpDeError(error), mensaje: mensajeDeError(error) }
       ultimoMotivo = `error del proveedor: ${ultimoError.mensaje}`
 
-      if (ultimoError.status !== null && ESTADOS_NO_REINTENTABLES.has(ultimoError.status)) {
+      if (esLimiteAgotado(error) || (ultimoError.status !== null && ESTADOS_NO_REINTENTABLES.has(ultimoError.status))) {
         registrar(
           `⚠️ intento ${intento}/${intentos} — ${ultimoMotivo} — ${etiqueta} | ` +
             `no se reintenta: un HTTP ${ultimoError.status} no se arregla repitiendo la misma request`
