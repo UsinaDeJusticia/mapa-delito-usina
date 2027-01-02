@@ -143,6 +143,21 @@ describe('verificarProveedorLLM', () => {
     assert.match(r.mensaje, /x-opencode-session/)
   })
 
+  test('con el límite semanal agotado falla enseguida: no espera lo que pide el proveedor', async () => {
+    const { fetch, capturadas } = fetchFalso(() =>
+      new Response(JSON.stringify({ error: { message: 'usage limit reached (weekly)' } }), {
+        status: 429,
+        headers: { 'content-type': 'application/json', 'retry-after': '114170' },
+      })
+    )
+    const r = await verificarProveedorLLM({ fetch })
+    assert.equal(r.ok, false)
+    if (r.ok) return
+    assert.equal(r.status, 429)
+    assert.match(r.mensaje, /usage limit/)
+    assert.equal(capturadas.length, 1)
+  })
+
   test('sin API key falla sin salir a la red', async () => {
     delete process.env.OPENCODE_API_KEY
     const { fetch, capturadas } = fetchFalso(() => OK())

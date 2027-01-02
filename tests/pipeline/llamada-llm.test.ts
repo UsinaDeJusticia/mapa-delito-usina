@@ -360,3 +360,23 @@ test('una respuesta que nunca termina se corta y se reintenta', async () => {
   assert.equal(r.ok, true)
   assert.equal(cortada, true)
 })
+
+test('un límite de uso agotado no se reintenta; un 429 pasajero sí', async () => {
+  const con = async (espera: string) => {
+    let llamadas = 0
+    const r = await obtenerContenidoLLM({
+      etiqueta: 'prueba',
+      salud: null,
+      dormir: async () => {},
+      registrar: () => {},
+      ejecutar: async () => {
+        llamadas++
+        throw Object.assign(new Error('429'), { status: 429, headers: new Headers({ 'retry-after': espera }) })
+      },
+    })
+    assert.equal(r.ok, false)
+    return llamadas
+  }
+  assert.equal(await con('114170'), 1)
+  assert.ok((await con('2')) > 1)
+})

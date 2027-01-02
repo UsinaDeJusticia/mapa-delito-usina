@@ -41,6 +41,13 @@ import { saludLLM, type ErrorProveedor, type MonitorSaludLLM } from './salud-llm
  */
 export const ESTADOS_NO_REINTENTABLES: ReadonlySet<number> = new Set([400, 401, 403, 404, 422])
 
+/** Un 429 que pide esperar más de un minuto es un límite de uso agotado: reintentar no sirve. */
+export function esLimiteAgotado(error: unknown): boolean {
+  if (estadoHttpDeError(error) !== 429) return false
+  const headers = (error as { headers?: unknown }).headers
+  return headers instanceof Headers && Number(headers.get('retry-after')) > 60
+}
+
 /** El SDK de OpenAI adjunta `status` a sus errores HTTP. null si no hubo respuesta. */
 export function estadoHttpDeError(error: unknown): number | null {
   const status = (error as { status?: unknown } | null)?.status
@@ -279,7 +286,7 @@ export async function obtenerContenidoLLM({
       ultimoError = { status: estadoHttpDeError(error), mensaje: mensajeDeError(error) }
       ultimoMotivo = `error del proveedor: ${ultimoError.mensaje}`
 
-      if (ultimoError.status !== null && ESTADOS_NO_REINTENTABLES.has(ultimoError.status)) {
+      if (esLimiteAgotado(error) || (ultimoError.status !== null && ESTADOS_NO_REINTENTABLES.has(ultimoError.status))) {
         registrar(
           `⚠️ intento ${intento}/${intentos} — ${ultimoMotivo} — ${etiqueta} | ` +
             `no se reintenta: un HTTP ${ultimoError.status} no se arregla repitiendo la misma request`
