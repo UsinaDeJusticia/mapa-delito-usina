@@ -132,6 +132,10 @@ export function crearClienteLLM(
     baseURL,
     apiKey,
     defaultHeaders: headersPara(config, titulo),
+    // Los reintentos los hace obtenerContenidoLLM. Los del SDK obedecen el
+    // `retry-after` del proveedor sin tope: con el límite semanal de OpenCode Go
+    // agotado pide esperar más de un día, y la corrida quedaba colgada.
+    maxRetries: 0,
     ...(timeoutMs() ? { timeout: timeoutMs() } : {}),
     ...(opciones.fetch ? { fetch: opciones.fetch } : {}),
   })
@@ -207,7 +211,7 @@ export async function verificarProveedorLLM(
         max_tokens: 16,
         ...(extra as object),
       },
-      { timeout: 120_000, maxRetries: 1 }
+      { timeout: 120_000 }
     )
 
   const extra = parametrosExtraLLM(config)
