@@ -60,161 +60,19 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Instalar dependencias
-        run: npm ci
-
-      # Sin esto, agent-browser/Chrome no arranca en el runner desde el 6 de
-      # agosto: "FATAL: No usable sandbox! ... has disabled unprivileged user
-      # namespaces with AppArmor". La imagen de ubuntu-latest empezó a
-      # restringir los user namespaces sin privilegios que el sandbox interno
-      # de Chrome necesita para lanzar su proceso zygote.
-      #
-      # Se restaura el mecanismo del kernel en vez de pasarle --no-sandbox a
-      # Chrome: esto no reduce el sandboxing propio de Chrome, que sigue
-      # activo pese a navegar sitios de terceros con contenido no confiable.
-      # El runner es una VM efímera exclusiva de este job, así que habilitar
-      # esto no expone nada fuera de su propio ciclo de vida.
-      - name: Habilitar user namespaces sin privilegios (requisito del sandbox de Chrome)
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-
-      - name: Instalar Chromium para agent-browser
-        run: npx agent-browser install
-
-      - name: Generar Prisma Client
-        run: npx prisma generate
+      - name: Sonda del proveedor
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-
-      # Solo informa: si el esquema de la base no coincide con schema.prisma,
-      # el pipeline falla con P2022 en la primera noticia. Verlo acá evita
-      # perder una corrida entera diagnosticando a ciegas. No aplica nada
-      # (eso lo hace migraciones.yml) ni bloquea la ingesta.
-      - name: Verificar estado de migraciones
-        run: npx prisma migrate status
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        continue-on-error: true
-
-      - name: Verificar variables de entorno
-        run: |
-          echo "DATABASE_URL set: ${{ secrets.DATABASE_URL != '' }}"
-          echo "OPENCODE_API_KEY set: ${{ secrets.OPENCODE_API_KEY != '' }}"
-          echo "OPENROUTER_API_KEY set (respaldo): ${{ secrets.OPENROUTER_API_KEY != '' }}"
-
-      # El cron diario NUNCA manda inputs (no existen fuera de workflow_dispatch),
-      # así que PIPELINE_DRY_RUN y --medio no cambian en la corrida programada:
-      # sigue en modo real sobre todos los medios activos, y con
-      # --solo-si-no-corrio-hoy (respaldo del agente local). Los tres inputs son
-      # para cuando se dispara a mano — típicamente para medir un solo medio.
-      #
-      # El script sale con código 1 si la corrida no es confiable (proveedor
-      # LLM caído, browser roto): el workflow queda en ROJO. Antes salía
-      # siempre con 0 y del 7 al 24/9/2026 quedó en verde con cero noticias.
-      - name: Correr pipeline
-        run: >
-          npx tsx scripts/pipeline/scrapear-medios.ts
-          ${{ github.event_name == 'schedule' && '--solo-si-no-corrio-hoy' || '' }}
-          ${{ github.event_name == 'workflow_dispatch' && inputs.medio != '' && format('--medio={0}', inputs.medio) || '' }}
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          PIPELINE_ORIGEN: github-actions
-          # Proveedor activo: OpenCode Go
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          # Overrides opcionales de modelo, por si Go renombra alguno
-          OPENCODE_MODELO_ECONOMICO: ${{ secrets.OPENCODE_MODELO_ECONOMICO }}
-          OPENCODE_MODELO_PRECISO: ${{ secrets.OPENCODE_MODELO_PRECISO }}
-          # Respaldo automático: si OpenCode Go no responde y este secret está
-          # cargado, la corrida sigue con OpenRouter en vez de fallar.
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: ${{ secrets.OPENROUTER_MODEL }}
-          PIPELINE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
-          PIPELINE_MAX_NOTICIAS: '10'
-          PIPELINE_PERFIL_MODELO: 'economico'
-          # Opcional (ver .env.example): bajar el razonamiento del modelo.
-          PIPELINE_LLM_RAZONAMIENTO: ${{ vars.PIPELINE_LLM_RAZONAMIENTO }}
-          # 10000 fijo para la corrida programada, no el 3000 que quedó como
-          # default en el código. A 3000 la corrida real del 22/8 (66 medios)
-          # midió que lavoz, rosario3, eltribuno y norte daban CERO — el
-          # snapshot solo alcanza el logo y el menú. Sigue siendo overrideable
-          # a mano vía el input, para poder afinar el valor con datos sin
-          # editar el workflow.
-          PIPELINE_SNAPSHOT_MAX_CHARS: >-
-            ${{ (github.event_name == 'workflow_dispatch' && inputs.snapshot_max_chars) || '10000' }}
-
-  # Del 17/10 al 18/11/2026 este workflow falló 33 días seguidos (clave de
-  # OpenCode vencida, modelo retirado del catálogo) y nadie se enteró: el
-  # único "aviso" era un echo en el log. Ahora una falla de la corrida
-  # PROGRAMADA abre un issue (o comenta el que ya está abierto, así no se
-  # acumula uno por día) y la primera corrida programada que sale bien lo
-  # cierra. GitHub notifica a quien vigila el repo y al asignado.
-  #
-  # Solo `schedule`: las corridas a mano son experimentos y quien las dispara
-  # ya está mirando. El repo es público: el issue lleva solo el link al run,
-  # nunca salida del pipeline.
-  #
-  # Para asignar el aviso a alguien: variable de repo PIPELINE_AVISO_ASIGNAR
-  # con uno o más usuarios de GitHub separados por coma.
-  aviso:
-    needs: pipeline
-    if: always() && github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      issues: write
-    steps:
-      - name: Abrir, comentar o cerrar el issue de pipeline caído
-        uses: actions/github-script@v8
-        env:
-          RESULTADO: ${{ needs.pipeline.result }}
-          ASIGNAR: ${{ vars.PIPELINE_AVISO_ASIGNAR }}
-        with:
-          script: |
-            const ETIQUETA = 'pipeline-caido'
-            const { owner, repo } = context.repo
-            const resultado = process.env.RESULTADO
-            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
-            const hoy = new Date().toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })
-
-            const abiertos = await github.paginate(github.rest.issues.listForRepo, {
-              owner, repo, state: 'open', labels: ETIQUETA, per_page: 100,
-            })
-            const abierto = abiertos.find((i) => !i.pull_request)
-
-            if (resultado === 'success') {
-              if (abierto) {
-                await github.rest.issues.createComment({ owner, repo, issue_number: abierto.number,
-                  body: `✅ La corrida programada del ${hoy} salió bien: ${run}\n\nSe cierra el aviso.` })
-                await github.rest.issues.update({ owner, repo, issue_number: abierto.number,
-                  state: 'closed', state_reason: 'completed' })
-              }
-              return
-            }
-
-            // failure, cancelled (incluye el timeout de 120 min) o skipped.
-            const detalle = `La corrida programada del ${hoy} terminó en **${resultado}**: ${run}`
-            if (abierto) {
-              await github.rest.issues.createComment({ owner, repo, issue_number: abierto.number,
-                body: `❌ Sigue fallando. ${detalle}` })
-              return
-            }
-
-            try {
-              await github.rest.issues.createLabel({ owner, repo, name: ETIQUETA, color: 'B60205',
-                description: 'El pipeline de medios falló; lo abre y cierra pipeline.yml' })
-            } catch (e) {
-              if (e.status !== 422) throw e // 422 = la etiqueta ya existe
-            }
-            const asignados = (process.env.ASIGNAR || '').split(',').map((u) => u.trim()).filter(Boolean)
-            await github.rest.issues.create({
-              owner, repo, labels: [ETIQUETA], assignees: asignados,
-              title: `Pipeline de medios caído (desde el ${hoy})`,
-              body: [
-                `❌ ${detalle}`,
-                '',
-                'Ni el agente local ni el respaldo de Actions completaron la corrida del día, así que hoy no entran noticias nuevas al mapa.',
-                '',
-                'Para diagnosticar: abrir el run, paso **Correr pipeline**. Causas ya vistas: API key de OpenCode Go vencida (401), modelo retirado del catálogo (400 "Model is unavailable", ver `OPENCODE_MODELO_ECONOMICO`), browser que no abre. También mirar `/admin/pipeline`.',
-                '',
-                'Este issue se comenta en cada falla y se cierra solo con la primera corrida programada que salga bien.',
-              ].join('\n'),
-            })
+          M1: ${{ vars.OPENCODE_MODELO_ECONOMICO || secrets.OPENCODE_MODELO_ECONOMICO }}
+        run: |
+          probar() {
+            echo "== $1 stream=$2"
+            curl -sS -N -m 75 -o r.txt -D h.txt -w 'http=%{http_code} primer_byte=%{time_starttransfer} total=%{time_total} bytes=%{size_download}\n' \
+              https://opencode.ai/zen/go/v1/chat/completions \
+              -H "Authorization: Bearer $OPENCODE_API_KEY" -H 'Content-Type: application/json' \
+              -H 'User-Agent: mapa-pipeline-sonda' -H "x-opencode-session: sonda-$GITHUB_RUN_ID" \
+              -d "{\"model\":\"$1\",\"stream\":$2,\"max_tokens\":300,\"messages\":[{\"role\":\"user\",\"content\":\"Responde OK\"}]}" || true
+            grep -i '^content-type\|^retry-after\|limit' h.txt || true
+            head -c 500 r.txt | tr '\n' '~'; echo
+          }
+          probar "${M1:-deepseek-v4-flash}" false > a & probar deepseek-v4-pro false > b & probar deepseek-v4.1-flash false > c & probar deepseek-v4-pro true > d & wait; cat a b c d
