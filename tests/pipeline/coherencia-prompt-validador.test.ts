@@ -120,7 +120,7 @@ describe('los recortes de entrada tienen el motivo escrito al lado', () => {
     // medir latencia/completion_tokens sin editar código entre corridas.
     assert.match(
       SCRAPER,
-      /snapshot\.slice\(0,\s*SNAPSHOT_MAX_CHARS\)/,
+      /maxCaracteres = SNAPSHOT_MAX_CHARS[\s\S]*snapshot\.slice\(0,\s*maxCaracteres\)/,
       'el snapshot volvió a mandarse con un número hardcodeado en vez de la constante'
     )
   })

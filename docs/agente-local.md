@@ -168,3 +168,51 @@ inicial y sigue sin él (queda anotado en el log).
   programación: si Go endurece el control, podría bloquearlo. Conviene tener
   cargado `OPENROUTER_API_KEY` como respaldo.
 - El agente ejecuta una corrida por vez. Las demás esperan en la cola (máximo 5).
+
+## Servidor propio como respaldo (opcional)
+
+Un servidor en casa sirve de segundo motor, nunca de principal: si se corta la
+luz no pasa nada, porque la corrida la hace Cloudflare. El servidor se enciende
+a las 9, mira si la programada del día ya está hecha y, si no (o si falló), la hace. No
+guarda datos: todo queda en la base.
+
+`~/.config/systemd/user/usina-respaldo.service`:
+
+```ini
+[Unit]
+Description=Respaldo del pipeline de Usina
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/mapa-delito-usina
+Environment=PIPELINE_SNAPSHOT_MAX_CHARS=10000
+ExecStart=/usr/bin/env node --import tsx scripts/pipeline/scrapear-medios.ts --solo-si-no-corrio-hoy
+TimeoutStartSec=2h
+MemoryMax=2G
+```
+
+`~/.config/systemd/user/usina-respaldo.timer`:
+
+```ini
+[Unit]
+Description=Respaldo diario del pipeline de Usina
+
+[Timer]
+OnCalendar=*-*-* 09:00 America/Argentina/Buenos_Aires
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Con el repo clonado, `npm ci` hecho y el `.env` cargado (los mismos valores que
+la computadora del equipo):
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now usina-respaldo.timer
+```
+
+`Persistent=true` la recupera si el servidor estaba apagado a esa hora. Para
+sacarlo: `systemctl --user disable --now usina-respaldo.timer` y borrar los dos
+archivos.

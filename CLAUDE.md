@@ -138,7 +138,7 @@ mapa-delito-usina/
 │   │   ├── sat-homicidios.py            # Ingesta SAT (homicidios dolosos)
 │   │   └── run_ingesta.sh               # Script orquestador de ingesta
 │   ├── pipeline/
-│   │   ├── scrapear-medios.ts           # Pipeline de scraping (13 medios activos; alcance por argumentos)
+│   │   ├── scrapear-medios.ts           # Pipeline de scraping (75 medios activos; alcance por argumentos)
 │   │   ├── agente-local.ts              # Agente que ejecuta corridas en la PC del equipo (npm run agente)
 │   │   ├── cargar-env.ts                # Carga .env/.env.local antes que cualquier otro módulo
 │   │   ├── clasificar-casos.ts          # Reubica y clasifica los casos ya cargados (npm run pipeline:clasificar)
@@ -176,6 +176,7 @@ mapa-delito-usina/
 | `npm run pipeline:medio` | Pipeline para un medio específico |
 | `npm run pipeline:infobae` | Pipeline solo Infobae |
 | `npm run pipeline:rosario3` | Pipeline solo Rosario3 |
+| `npm run medios:medir` | Mide qué medios se pueden leer (notas, texto, fecha) para decidir cuáles encender |
 | `npm run agente` | Agente local: corrida diaria + corridas pedidas desde `/admin/pipeline` (ver `docs/agente-local.md`) |
 | `npm run typecheck` | `tsc --noEmit` (incluye `scripts/`) |
 | `npm test` | Tests TS (`node --test`) |
@@ -262,7 +263,7 @@ Nadie tiene que entrar al panel para que un caso quede clasificado. La revisión
 - Si coinciden en que fue homicidio pero no en el motivo, queda como `homicidio_doloso`.
 - Resultados: homicidio → `VERIFICADO` y visible; `no_es_homicidio` → sale del mapa; tentativa → código 2; `en_duda` (no está claro que haya sido un homicidio, o las notas mezclan casos) → no se muestra en el mapa. Se vuelve a leer cuando el caso recibe otra nota.
 - Cada decisión es una fila de `revisiones_pipeline` con `clasificacion_llm`, `confianza_llm`, el motivo en `notas` y `clasificacion_humana` en NULL. **Toda consulta que cuente revisiones humanas debe filtrar `clasificacion_humana IS NOT NULL`.** El few-shot usa solo humanas.
-- Tope por corrida: 40 casos o 25 minutos. A mano: `npm run pipeline:clasificar -- --dry-run --max=20`.
+- Tope por corrida: 120 casos o 25 minutos. A mano: `npm run pipeline:clasificar -- --dry-run --max=20`.
 
 ### Ubicación (`src/lib/pipeline/georreferenciar.ts`)
 Busca en Georef la localidad, después el departamento y después el asentamiento. Si la nota dice "Villa Elisa (La Plata)", La Plata decide entre homónimos. Sin coincidencia clara, el caso va al centro de la provincia (`fuente_ubicacion = 'georef:provincia'`) y el mapa avisa "Ubicación aproximada". Los pines que comparten punto se separan solo al dibujarlos (`src/lib/mapa/separar-puntos.ts`); la base guarda la coordenada original.
@@ -289,7 +290,7 @@ Los tres proveedores hablan la API de OpenAI. OpenCode Go expone `/zen/go/v1` (c
 
 **OpenCode Go exige el header `x-opencode-session`** desde el 06/09/2026 (sin él responde 400). `crearClienteLLM` manda un UUID estable por consumidor dentro de cada proceso (así Go rutea al mismo proveedor y aprovecha el caché de prompts) y un User-Agent propio (`usina-mapa-delito/1.0`). No crear clientes por fuera de `crearClienteLLM` o se pierden los dos.
 
-Todas las llamadas pasan por `obtenerContenidoLLM` (`src/lib/pipeline/llamada-llm.ts`): reintenta vacíos y 429/5xx, no reintenta 400/401/403/404/422, y anota cada resultado en `salud-llm.ts`, que corta la corrida ante 3 rechazos seguidos del proveedor. Los parámetros de razonamiento opcionales salen de `parametrosExtraLLM()` (ver `PIPELINE_LLM_RAZONAMIENTO`).
+Todas las llamadas pasan por `obtenerContenidoLLM` (`src/lib/pipeline/llamada-llm.ts`): reintenta vacíos y 429/5xx, no reintenta 400/401/403/404/422, y anota cada resultado en `salud-llm.ts`, que corta la corrida ante 15 rechazos seguidos del proveedor (hay varias llamadas a la vez). Los parámetros de razonamiento opcionales salen de `parametrosExtraLLM()` (ver `PIPELINE_LLM_RAZONAMIENTO`).
 
 Los IDs de modelo de Go son overridables por env var (`OPENCODE_MODELO_ECONOMICO`, `OPENCODE_MODELO_PRECISO`): si Go renombra un modelo se corrige sin deploy. Catálogo público en `https://opencode.ai/zen/go/v1/models`.
 
@@ -297,7 +298,15 @@ Los IDs de modelo de Go son overridables por env var (`OPENCODE_MODELO_ECONOMICO
 `openrouter.ts` consulta los últimos 3 casos verificados por humanos en `revisiones_pipeline` y los inyecta como ejemplos en cada llamada al LLM. Se cachea 5 minutos para no repetir la query en cada noticia.
 
 ### Medios activos
-13 medios con `activo: true`, uno fuerte por región (`src/config/medios-pipeline.ts`). El resto está en `activo: false`: una corrida enfocada del panel puede sumar los no verificados de una provincia. Clarín, La Nación y La Capital Rosario están desactivados por paywall y nunca entran en una corrida por provincia.
+75 medios con `activo: true`, al menos uno por provincia (`src/config/medios-pipeline.ts`), elegidos midiéndolos con `npm run medios:medir`: muestran 8 notas o más, dan el texto completo y publican seguido. Clarín, La Nación y La Capital Rosario están desactivados por paywall y nunca entran en una corrida por provincia.
+
+### Dos vueltas
+1. **Lectura directa** (`src/lib/pipeline/lectura-directa.ts`): pedidos HTTP, 8 medios a la vez y sus notas de a una. Las notas se analizan con el LLM de a 8.
+2. **Navegador** (`agent-browser`), de a uno: solo los medios que no se dejaron leer así. Si ninguno lo necesita, ni se abre.
+
+La comparación con los casos ya cargados y el guardado van **de a uno por provincia** (`crearTurnos` en `src/lib/pipeline/paralelo.ts`). No sacar ese turno: es lo que evita que dos diarios que cuentan el mismo crimen a la vez lo carguen dos veces.
+
+Las notas publicadas antes de la última corrida completa (menos 2 días) no se analizan: las descartadas no quedan en la base y se volvían a pagar todos los días.
 
 ---
 
@@ -407,7 +416,7 @@ Chips de filtros (Sexo, Arma, Vínculo, Lugar). **No tiene posicionamiento propi
 ## 11. Estado actual del producto
 
 - ✅ Mapa público desplegado en Vercel con datos SNIC y SAT
-- ✅ Pipeline con 13 medios activos, corriendo a diario en Cloudflare Containers (agente local opcional, Actions de respaldo)
+- ✅ Pipeline con 75 medios activos, corriendo a diario en Cloudflare Containers (agente local opcional, Actions de respaldo)
 - ✅ Panel admin con revisión humana, métricas, tiempo real (SSE) y control del pipeline (`/admin/pipeline`)
 - ✅ Página de metodología en `/metodologia`
 - ✅ Favicon e identidad visual de Usina

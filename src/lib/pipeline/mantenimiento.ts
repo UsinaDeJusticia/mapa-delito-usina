@@ -11,6 +11,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { clasificarCaso, type Decision, type NotaDelCaso } from './clasificador'
 import { crearGeorreferenciador } from './georreferenciar'
+import { crearLimite } from './paralelo'
 
 type Log = (emoji: string, mensaje: string) => void
 
@@ -73,6 +74,10 @@ export async function reubicarCasos(
 }
 
 // ─── Clasificación ──────────────────────────
+
+const CASOS_A_LA_VEZ = 6
+/** Más que los casos en curso: un corte breve los hace fallar a todos juntos. */
+const FALLOS_PARA_CORTAR = CASOS_A_LA_VEZ + 3
 
 interface CasoPendiente {
   id: string
@@ -164,17 +169,21 @@ export async function aplicarDecision(
 
 export async function clasificarCasos(
   prisma: PrismaClient,
-  { dryRun, log, textos, maxCasos = 40, maxMinutos = 25 }: OpcionesMantenimiento,
+  { dryRun, log, textos, maxCasos = 120, maxMinutos = 25 }: OpcionesMantenimiento,
   clasificar = clasificarCaso
 ): Promise<Record<Decision['resultado'] | 'sin_respuesta', number>> {
   const conteo = { homicidio: 0, tentativa: 0, no_es_homicidio: 0, en_duda: 0, sin_respuesta: 0 }
   const limite = Date.now() + maxMinutos * 60_000
+  const conLimite = crearLimite(CASOS_A_LA_VEZ)
   let fallosSeguidos = 0
+  let cortada = false
 
-  for (const caso of await casosPendientes(prisma, maxCasos)) {
+  const clasificarUno = async (caso: CasoPendiente) => {
+    if (cortada) return
     if (Date.now() > limite) {
+      cortada = true
       log('⏱️', 'Se terminó el tiempo para clasificar; sigue en la próxima corrida')
-      break
+      return
     }
     const notas: NotaDelCaso[] = caso.notas.map(n => ({
       medio: n.medio,
@@ -187,15 +196,15 @@ export async function clasificarCasos(
     // reintenta en la próxima corrida.
     if (!respondieron) {
       conteo.sin_respuesta++
-      if (++fallosSeguidos >= 3) {
-        log('⚠️', 'Tres casos seguidos sin las dos lecturas: se deja para la próxima corrida')
-        break
+      if (++fallosSeguidos >= FALLOS_PARA_CORTAR && !cortada) {
+        cortada = true
+        log('⚠️', `${fallosSeguidos} casos seguidos sin las dos lecturas: se deja para la próxima corrida`)
       }
-      continue
+      return
     }
     fallosSeguidos = 0
 
-    if (!dryRun && !(await aplicarDecision(prisma, caso.id, caso.notas[0].url, decision))) continue
+    if (!dryRun && !(await aplicarDecision(prisma, caso.id, caso.notas[0].url, decision))) return
     conteo[decision.resultado]++
     const etiqueta = decision.resultado === 'homicidio' ? decision.categoria : decision.resultado
     log('🏷️', `${etiqueta} (${decision.confianza}%, ${decision.motivo}): ${notas[0].titulo.slice(0, 70)}`)
@@ -205,6 +214,9 @@ export async function clasificarCasos(
       for (const l of lecturas) log('  💬', l ? `${l.categoria} | intencional: ${l.intencional} | mismo hecho: ${l.mismoHecho} | «${l.evidencia.slice(0, 250)}»` : 'sin lectura válida')
     }
   }
+
+  const casos = await casosPendientes(prisma, maxCasos)
+  await Promise.all(casos.map(caso => conLimite(() => clasificarUno(caso))))
   return conteo
 }
 
